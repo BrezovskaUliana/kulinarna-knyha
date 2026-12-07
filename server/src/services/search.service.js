@@ -8,7 +8,6 @@ import {
 import { prisma } from '../models/prisma.js';
 import {
   canViewRecipe,
-  parseId,
   recipeDetailInclude,
   recipeSummaryInclude,
   toRecipeDetail,
@@ -17,6 +16,7 @@ import {
 } from '../models/recipe.model.js';
 import { NotFoundError } from '../utils/errors.js';
 import { toPage } from '../utils/pagination.js';
+import { parseId } from '../utils/parseId.js';
 
 // Умови, які SQL перевіряє точно і за індексами: статус, категорія, складність.
 // Суму prep + cook Prisma порівняти не вміє, тому тут кожен час окремо не більший за maxTime:
@@ -81,17 +81,12 @@ export async function whatToCook({ have, minCoverage }) {
   }));
 }
 
-// Рецепт за id (параметр лише з цифр) або за slug; null, якщо такого немає
+// Рецепт за id або за slug; null, якщо такого немає. Параметр лише з цифр — це id
+// (slug з самих цифр не створюється, див. recipes.service.js), тому 0, 007 чи завелике
+// число дають 400, як і некоректний id на інших адресах.
 async function findRecipe(idOrSlug) {
-  if (!/^\d+$/.test(idOrSlug)) {
-    return prisma.recipe.findUnique({ where: { slug: idOrSlug }, include: recipeDetailInclude });
-  }
-  const id = parseId(idOrSlug);
-  // 0 або завелике число не може бути id рецепта
-  if (id === null) {
-    return null;
-  }
-  return prisma.recipe.findUnique({ where: { id }, include: recipeDetailInclude });
+  const where = /^\d+$/.test(idOrSlug) ? { id: parseId(idOrSlug) } : { slug: idOrSlug };
+  return prisma.recipe.findUnique({ where, include: recipeDetailInclude });
 }
 
 // Рецепт, який user може бачити, разом із кроками. Чужий неопублікований рецепт дає 404,

@@ -1,11 +1,6 @@
 import { aggregateShoppingList } from '@cookbook/shared';
 import { prisma } from '../models/prisma.js';
-import {
-  canViewRecipe,
-  parseId,
-  recipeSummaryInclude,
-  toRecipeLines,
-} from '../models/recipe.model.js';
+import { canViewRecipe, recipeSummaryInclude, toRecipeLines } from '../models/recipe.model.js';
 import { NotFoundError } from '../utils/errors.js';
 
 const LIST_NOT_FOUND = 'Список покупок не знайдено';
@@ -53,16 +48,6 @@ function toShoppingList(row) {
     recipes: toSources(row),
     items: row.items,
   };
-}
-
-// Id з адреси. Некоректний id, неіснуючий і чужий список дають однаковий 404, а не 403:
-// сторонній не має змоги з’ясувати, які id списків існують.
-function idFrom(value) {
-  const id = parseId(value);
-  if (id === null) {
-    throw new NotFoundError(LIST_NOT_FOUND);
-  }
-  return id;
 }
 
 // Списки користувача, найновіші першими: без пунктів, лише скільки їх і скільки вже куплено
@@ -117,10 +102,11 @@ export async function createShoppingList(input, user) {
   return toShoppingList(list);
 }
 
-// Список користувача з пунктами
-export async function getShoppingList(idParam, user) {
+// Список користувача з пунктами. Неіснуючий і чужий список дають однаковий 404, а не 403:
+// сторонній не має змоги з’ясувати, які id списків існують.
+export async function getShoppingList(id, user) {
   const list = await prisma.shoppingList.findFirst({
-    where: { id: idFrom(idParam), userId: user.id },
+    where: { id, userId: user.id },
     include: listInclude,
   });
   if (!list) {
@@ -131,9 +117,9 @@ export async function getShoppingList(idParam, user) {
 
 // Позначка «куплено». Пункт шукаємо разом зі списком і його власником,
 // тож пункт з іншого списку чи чужий пункт дає 404.
-export async function updateItem(idParam, itemIdParam, { checked }, user) {
+export async function updateItem(listId, itemId, { checked }, user) {
   const item = await prisma.shoppingListItem.findFirst({
-    where: { id: idFrom(itemIdParam), listId: idFrom(idParam), list: { userId: user.id } },
+    where: { id: itemId, listId, list: { userId: user.id } },
     select: { id: true },
   });
   if (!item) {
@@ -147,10 +133,8 @@ export async function updateItem(idParam, itemIdParam, { checked }, user) {
 }
 
 // Рецепти й пункти списку база видаляє сама (onDelete: Cascade у схемі)
-export async function deleteShoppingList(idParam, user) {
-  const { count } = await prisma.shoppingList.deleteMany({
-    where: { id: idFrom(idParam), userId: user.id },
-  });
+export async function deleteShoppingList(id, user) {
+  const { count } = await prisma.shoppingList.deleteMany({ where: { id, userId: user.id } });
   if (count === 0) {
     throw new NotFoundError(LIST_NOT_FOUND);
   }

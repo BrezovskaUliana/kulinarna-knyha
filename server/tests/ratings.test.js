@@ -43,6 +43,25 @@ describe('recipe ratings and profile lists', () => {
     expect(await storedRating(recipe)).toEqual({ ratingAvg: 4, ratingCount: 1 });
   });
 
+  it('answers 404 to a stranger removing a rating from an unpublished recipe and 409 to an admin rating it', async () => {
+    const author = await createUser();
+    const admin = await createUser({ role: 'ADMIN' });
+    const recipe = await createRecipe({
+      author,
+      category: await createCategory(),
+      status: 'PENDING',
+    });
+    const url = `/api/recipes/${recipe.id}/rating`;
+
+    const stranger = await signedInAs(await createUser()).delete(url);
+
+    expect(stranger.status).toBe(404);
+    expect(stranger.body.error).toMatchObject({ status: 404, code: 'NOT_FOUND' });
+    expect((await signedInAs(admin).delete(url)).status).toBe(204);
+    const adminRating = await signedInAs(admin).put(url).send({ value: 5 });
+    expect(adminRating.body.error).toMatchObject({ status: 409, code: 'CONFLICT' });
+  });
+
   it('refuses to let the author rate their own recipe', async () => {
     const author = await createUser();
     const recipe = await createRecipe({ author, category: await createCategory() });

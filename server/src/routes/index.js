@@ -21,13 +21,11 @@ router.use('/categories', categoriesRoutes);
 router.use('/ingredients', ingredientsRoutes);
 router.use('/uploads', uploadsRoutes);
 
-// Express перебирає маршрути в порядку підключення. Пошук, оцінки і звіти стоять
-// перед recipes: GET /recipes/what-to-cook має дістатися search, інакше
-// GET /recipes/:idOrSlug у recipes прийме «what-to-cook» за slug рецепта.
-// Пошук, оцінки і звіти мають спільні префікси з наступними роутерами, тому їхні middleware
-// вішаються на окремі маршрути, а не через router.use() без шляху: у пошуку чи оцінках
-// він діяв би і на всі наступні маршрути /recipes (requireAuth закрив би
-// GET /recipes/:idOrSlug для гостей), у звітах — на всі наступні маршрути.
+// Маршрути /recipes розкладено по чотирьох роутерах: search (пошук, what-to-cook і
+// GET /recipes/:idOrSlug), ratings, reports (PDF) і recipes (створення, зміна, видалення).
+// Їхні адреси не перетинаються за методом і шляхом, тому порядок підключення не важливий.
+// Middleware стоять на окремих маршрутах у самих файлах, а не через router.use() без шляху:
+// інакше вони діяли б і на роутери, підключені після них, і вхід вимагався б для чужих адрес.
 router.use('/recipes', searchRoutes); // GET /recipes, GET /recipes/what-to-cook
 router.use('/recipes', ratingsRoutes); // /recipes/:id/rating, /recipes/:id/ratings
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../src/models/prisma.js';
-import { createCategory, createIngredient, createRecipe } from './catalogFixtures.js';
+import { createCategory, createIngredient, createRecipe } from './recipeFixtures.js';
 import { createUser, resetDb, signedInAs } from './helpers.js';
 
 beforeEach(resetDb);

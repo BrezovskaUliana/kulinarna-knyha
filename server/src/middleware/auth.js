@@ -1,19 +1,10 @@
 import { prisma } from '../models/prisma.js';
+import { publicUserSelect } from '../models/user.model.js';
 import { AUTH_COOKIE } from '../utils/cookies.js';
 import { AppError, ForbiddenError, UnauthorizedError } from '../utils/errors.js';
 import { verifyToken } from '../utils/jwt.js';
 
-// Поля користувача, доступні в req.user; хеш пароля сюди не потрапляє
-const userSelect = {
-  id: true,
-  name: true,
-  email: true,
-  role: true,
-  isBlocked: true,
-  createdAt: true,
-};
-
-// Користувач з бази за токеном із cookie, або null.
+// Користувач з бази за токеном із cookie, або null; хеш пароля в req.user не потрапляє.
 // Користувач завантажується на кожен запит, а роль із токена не використовується:
 // блокування чи зміна ролі адміністратором діють одразу, а не після закінчення токена.
 async function findUserByToken(token) {
@@ -21,7 +12,7 @@ async function findUserByToken(token) {
   if (!payload) {
     return null;
   }
-  return prisma.user.findUnique({ where: { id: Number(payload.sub) }, select: userSelect });
+  return prisma.user.findUnique({ where: { id: Number(payload.sub) }, select: publicUserSelect });
 }
 
 // Для сторінок, доступних усім: req.user з’являється лише для активного користувача,

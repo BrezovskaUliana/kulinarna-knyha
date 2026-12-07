@@ -137,13 +137,3 @@ export function canEditRecipe(recipe, user) {
 export function canViewRecipe(recipe, user) {
   return recipe.status === 'PUBLISHED' || canEditRecipe(recipe, user);
 }
-
-// Id з параметра адреси: додатне ціле число з цифр, інакше null (контролер відповідає 404).
-// Безпечне ціле потрібне, бо завелике число Prisma не прийме і запит завершився б помилкою 500.
-export function parseId(value) {
-  if (!/^\d+$/.test(value)) {
-    return null;
-  }
-  const id = Number(value);
-  return Number.isSafeInteger(id) && id >= 1 ? id : null;
-}

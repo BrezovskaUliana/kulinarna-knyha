@@ -2,10 +2,9 @@ import { z } from 'zod';
 import { DIFFICULTY, UNIT_CODES } from '../constants.js';
 import { id, intInRange, isBlank, optionalText, text } from './common.js';
 
-const IMAGE_ERROR = 'Вкажіть посилання http(s) або шлях до завантаженого зображення';
+const IMAGE_ERROR = 'Вкажіть шлях до завантаженого зображення';
 const INGREDIENTS_REQUIRED = 'Додайте хоча б один інгредієнт';
 const STEPS_REQUIRED = 'Додайте хоча б один крок';
-const httpUrl = z.httpUrl();
 
 // «За смаком» — кількість не потрібна, тому будь-яке передане значення замінюємо на null
 function dropQuantityToTaste(line) {
@@ -14,14 +13,10 @@ function dropQuantityToTaste(line) {
 
 // Зображення: файл у /uploads/ або у /uploads/seed/, куди seed копіює фото демонстраційних рецептів
 // (лише ім’я файлу з латинських літер, цифр, крапки, дефіса чи підкреслення — без інших підпапок,
-// кодованих символів і «..»), або посилання http(s)
+// кодованих символів і «..»). Посилання на сторонні сайти не приймаються: CSP показує лише
+// зображення з власного сервера, а PDF бере фото тільки з папки завантажень
 function isImageUrl(value) {
-  if (value.startsWith('/uploads/')) {
-    return (
-      /^\/uploads\/(?:seed\/)?[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value) && !value.includes('..')
-    );
-  }
-  return httpUrl.safeParse(value).success;
+  return /^\/uploads\/(?:seed\/)?[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value) && !value.includes('..');
 }
 
 /**
@@ -74,7 +69,7 @@ export const recipeStepSchema = z.object({
  * @property {number} cookMinutes приготування, хв
  * @property {string} difficulty код складності (DIFFICULTY)
  * @property {number} categoryId id категорії
- * @property {string|null} [imageUrl] шлях /uploads/… або посилання http(s); '' → null
+ * @property {string|null} [imageUrl] шлях /uploads/…; '' → null
  * @property {RecipeIngredientInput[]} ingredients інгредієнти в порядку показу
  * @property {{ text: string }[]} steps кроки в порядку виконання
  */

@@ -1,4 +1,5 @@
 import * as favoritesService from '../services/favorites.service.js';
+import { parseId } from '../utils/parseId.js';
 
 // GET /favorites — обрані рецепти користувача
 export async function listFavorites(req, res) {
@@ -7,12 +8,12 @@ export async function listFavorites(req, res) {
 
 // POST /favorites/:recipeId — додати рецепт в обране
 export async function addFavorite(req, res) {
-  await favoritesService.addFavorite(req.params.recipeId, req.user);
+  await favoritesService.addFavorite(parseId(req.params.recipeId), req.user);
   res.status(201).end();
 }
 
 // DELETE /favorites/:recipeId — прибрати рецепт з обраного
 export async function removeFavorite(req, res) {
-  await favoritesService.removeFavorite(req.params.recipeId, req.user);
+  await favoritesService.removeFavorite(parseId(req.params.recipeId), req.user);
   res.status(204).end();
 }

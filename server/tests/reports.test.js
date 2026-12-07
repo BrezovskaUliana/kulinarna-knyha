@@ -1,6 +1,7 @@
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { env } from '../src/config/env.js';
@@ -17,6 +18,16 @@ function collectBody(res, callback) {
   const chunks = [];
   res.on('data', (chunk) => chunks.push(chunk));
   res.on('end', () => callback(null, Buffer.concat(chunks)));
+}
+
+// Фрагмент PNG: довжина даних, тип, дані й контрольна сума CRC-32 типу разом з даними
+function pngChunk(type, data) {
+  const body = Buffer.concat([Buffer.from(type), data]);
+  const chunk = Buffer.alloc(body.length + 8);
+  chunk.writeUInt32BE(data.length, 0);
+  body.copy(chunk, 4);
+  chunk.writeUInt32BE(zlib.crc32(body), body.length + 4);
+  return chunk;
 }
 
 describe('PDF reports', () => {
@@ -59,6 +70,38 @@ describe('PDF reports', () => {
     expect(res.body.subarray(0, 5).toString()).toBe('%PDF-');
     expect(res.body.includes('DejaVuSans')).toBe(true);
     expect(res.body.includes('/Subtype /Image')).toBe(true);
+  });
+
+  it('sends the recipe card without the photo when the PNG photo has broken pixel data', async () => {
+    const author = await createUser();
+    const ingredient = await createIngredient();
+    // PNG 40×30 з прозорістю (8 біт на канал, RGBA): заголовок правильний, а пікселі — ні
+    const header = Buffer.from([0, 0, 0, 40, 0, 0, 0, 30, 8, 6, 0, 0, 0]);
+    writeFileSync(
+      path.join(env.uploadDir, 'broken.png'),
+      Buffer.concat([
+        Buffer.from('89504e470d0a1a0a', 'hex'),
+        pngChunk('IHDR', header),
+        pngChunk('IDAT', Buffer.from('not zlib data')),
+        pngChunk('IEND', Buffer.alloc(0)),
+      ]),
+    );
+    const recipe = await createRecipe({
+      author,
+      category: await createCategory(),
+      imageUrl: '/uploads/broken.png',
+      ingredients: [{ ingredient, quantity: 100, unit: 'g' }],
+    });
+
+    const res = await request(app)
+      .get(`/api/recipes/${recipe.id}/pdf`)
+      .buffer(true)
+      .parse(collectBody);
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toBe('application/pdf');
+    expect(res.body.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(res.body.includes('/Subtype /Image')).toBe(false);
   });
 
   it('sends the shopping list PDF to its owner and 404 to another user', async () => {

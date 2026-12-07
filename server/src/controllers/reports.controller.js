@@ -1,6 +1,6 @@
-import { parseId } from '../models/recipe.model.js';
 import * as reportsService from '../services/reports.service.js';
-import { BadRequestError, NotFoundError } from '../utils/errors.js';
+import { BadRequestError } from '../utils/errors.js';
+import { parseId } from '../utils/parseId.js';
 
 // Найбільша кількість порцій, як і в самому рецепті (1–50)
 const MAX_SERVINGS = 50;
@@ -52,10 +52,6 @@ export async function recipePdf(req, res) {
 // GET /shopping-lists/:id/pdf — список покупок для друку
 export async function shoppingListPdf(req, res) {
   const id = parseId(req.params.id);
-  // Некоректний id — такий самий 404, як і неіснуючий список
-  if (id === null) {
-    throw new NotFoundError('Список покупок не знайдено');
-  }
   const { pdf, title } = await reportsService.shoppingListPdf(id, req.user);
   sendPdf(res, pdf, `shopping-list-${id}.pdf`, title);
 }

@@ -149,7 +149,7 @@ describe('recipe search and recipe page', () => {
     expect(res.body[0].recipe).toMatchObject({ id: omelet.id, kcalPerServing: 100 });
   });
 
-  it('returns the recipe page by slug and by id with nutrition and the reader’s own marks', async () => {
+  it('returns the recipe page by slug and by id with nutrition and the reader’s own marks, and 400 to an invalid id', async () => {
     const author = await createUser();
     const reader = await createUser();
     const category = await createCategory();
@@ -232,5 +232,7 @@ describe('recipe search and recipe page', () => {
       gramsPerPiece: 50,
     });
     expect(bySlug.body.ingredients[1]).toMatchObject({ note: 'тепле', densityGPerMl: 1.03 });
+    const invalid = await request(app).get('/api/recipes/0');
+    expect(invalid.body.error).toMatchObject({ status: 400, code: 'BAD_REQUEST' });
   });
 });

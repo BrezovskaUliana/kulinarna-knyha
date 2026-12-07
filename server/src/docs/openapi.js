@@ -1,3 +1,9 @@
+// Відповідь з помилкою у загальному форматі Error; в описі названо коди помилок (поле code)
+const errorResponse = (description) => ({
+  description,
+  content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+});
+
 // Опис API у форматі OpenAPI 3.1 для Swagger UI (GET /api/docs) і JSON (GET /api/docs.json).
 // Тут описано всі ендпоінти. Повторювані частини винесено в components: схеми даних (schemas),
 // параметри (parameters) і відповіді з помилками (responses), а в операціях на них посилається $ref.
@@ -39,20 +45,23 @@ export const openapiSpec = {
       Page: {
         name: 'page',
         in: 'query',
-        description: 'Номер сторінки',
+        description:
+          'Номер сторінки. Нерозпізнане значення замінюється на 1; лише в пошуку рецептів (GET /recipes) воно дає 400',
         schema: { type: 'integer', minimum: 1, default: 1 },
       },
       Limit: {
         name: 'limit',
         in: 'query',
-        description: 'Кількість записів на сторінці',
+        description:
+          'Кількість записів на сторінці. Значення понад 48 зводиться до 48, а нерозпізнане замінюється на 12; лише в пошуку рецептів (GET /recipes) такі значення дають 400',
         schema: { type: 'integer', minimum: 1, maximum: 48, default: 12 },
       },
       RecipeId: {
         name: 'id',
         in: 'path',
         required: true,
-        description: 'Ідентифікатор рецепта',
+        description:
+          'Ідентифікатор рецепта: додатне ціле число без нулів попереду. Інше значення дає 400',
         schema: { type: 'integer', minimum: 1 },
       },
       RecipeIdOrSlug: {
@@ -60,85 +69,75 @@ export const openapiSpec = {
         in: 'path',
         required: true,
         description:
-          'Ідентифікатор рецепта (число) або його slug, наприклад borshch. Працюють обидва варіанти.',
+          'Ідентифікатор рецепта або його slug, наприклад borshch. Значення лише з цифр вважається ідентифікатором (0, 007 і завелике число дають 400), будь-яке інше — slug (невідомий дає 404)',
         schema: { type: 'string', examples: ['12', 'borshch'] },
       },
       FavoriteRecipeId: {
         name: 'recipeId',
         in: 'path',
         required: true,
-        description: 'Ідентифікатор рецепта',
+        description:
+          'Ідентифікатор рецепта: додатне ціле число без нулів попереду. Інше значення дає 400',
         schema: { type: 'integer', minimum: 1 },
       },
       CategoryId: {
         name: 'id',
         in: 'path',
         required: true,
-        description: 'Ідентифікатор категорії',
+        description:
+          'Ідентифікатор категорії: додатне ціле число без нулів попереду. Інше значення дає 400',
         schema: { type: 'integer', minimum: 1 },
       },
       IngredientId: {
         name: 'id',
         in: 'path',
         required: true,
-        description: 'Ідентифікатор інгредієнта',
+        description:
+          'Ідентифікатор інгредієнта: додатне ціле число без нулів попереду. Інше значення дає 400',
         schema: { type: 'integer', minimum: 1 },
       },
       ShoppingListId: {
         name: 'id',
         in: 'path',
         required: true,
-        description: 'Ідентифікатор списку покупок',
+        description:
+          'Ідентифікатор списку покупок: додатне ціле число без нулів попереду. Інше значення дає 400',
         schema: { type: 'integer', minimum: 1 },
       },
       ShoppingListItemId: {
         name: 'itemId',
         in: 'path',
         required: true,
-        description: 'Ідентифікатор пункту списку покупок',
+        description:
+          'Ідентифікатор пункту списку покупок: додатне ціле число без нулів попереду. Інше значення дає 400',
         schema: { type: 'integer', minimum: 1 },
       },
       UserId: {
         name: 'id',
         in: 'path',
         required: true,
-        description: 'Ідентифікатор користувача',
+        description:
+          'Ідентифікатор користувача: додатне ціле число без нулів попереду. Інше значення дає 400',
         schema: { type: 'integer', minimum: 1 },
       },
     },
     responses: {
-      BadRequest: {
-        description: 'Некоректний запит: зламаний JSON, неправильні параметри адреси чи файл',
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
-      },
-      Unauthorized: {
-        description: 'Потрібно увійти в обліковий запис',
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
-      },
-      Forbidden: {
-        description: 'Недостатньо прав для цієї дії або користувача заблоковано',
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
-      },
-      NotFound: {
-        description: 'Запис не знайдено',
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
-      },
-      Conflict: {
-        description: 'Дія суперечить наявним даним: запис уже існує або пов’язаний з іншими',
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
-      },
-      PayloadTooLarge: {
-        description: 'Тіло запиту завелике',
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
-      },
-      ValidationError: {
-        description: 'Помилки заповнення полів; у details перелічено поля з помилками',
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
-      },
-      TooManyRequests: {
-        description: 'Забагато спроб, потрібно трохи зачекати',
-        content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
-      },
+      BadRequest: errorResponse(
+        'Некоректний запит: неправильний ідентифікатор чи параметри адреси (BAD_REQUEST, для параметрів запиту з переліком у details) або зламаний JSON (INVALID_JSON)',
+      ),
+      Unauthorized: errorResponse('Потрібно увійти в обліковий запис (UNAUTHORIZED)'),
+      Blocked: errorResponse('Обліковий запис заблоковано адміністратором (USER_BLOCKED)'),
+      Forbidden: errorResponse(
+        'Недостатньо прав для цієї дії (FORBIDDEN) або обліковий запис заблоковано (USER_BLOCKED)',
+      ),
+      NotFound: errorResponse('Запис не знайдено (NOT_FOUND)'),
+      PayloadTooLarge: errorResponse('Тіло запиту завелике, ліміт 1 МБ (PAYLOAD_TOO_LARGE)'),
+      ValidationError: errorResponse(
+        'Помилки заповнення полів (VALIDATION_ERROR); у details перелічено поля з помилками',
+      ),
+      TooManyRequests: errorResponse(
+        'Забагато спроб входу чи реєстрації, потрібно трохи зачекати (TOO_MANY_REQUESTS)',
+      ),
     },
     schemas: {
       Error: {
@@ -150,7 +149,11 @@ export const openapiSpec = {
             required: ['status', 'code', 'message'],
             properties: {
               status: { type: 'integer', example: 404 },
-              code: { type: 'string', example: 'NOT_FOUND' },
+              code: {
+                type: 'string',
+                description: 'Код помилки, за яким клієнт відрізняє причини з одним статусом',
+                example: 'NOT_FOUND',
+              },
               message: { type: 'string', example: 'Рецепт не знайдено' },
               details: {
                 type: 'array',
@@ -232,26 +235,57 @@ export const openapiSpec = {
       UserAdminPatch: {
         type: 'object',
         description: 'Потрібно передати роль, блокування або обидва поля',
+        minProperties: 1,
         properties: {
           role: { type: 'string', enum: ['USER', 'ADMIN'] },
           isBlocked: { type: 'boolean' },
         },
       },
+      ProductGroup: {
+        type: 'string',
+        description: 'Код групи продуктів',
+        enum: [
+          'vegetables',
+          'fruits',
+          'meat',
+          'fish',
+          'dairy_eggs',
+          'grains_flour',
+          'pasta',
+          'bread',
+          'grocery',
+          'oils_fats',
+          'spices',
+          'sauces',
+          'nuts_seeds',
+          'drinks',
+          'other',
+        ],
+        example: 'vegetables',
+      },
+      Unit: {
+        type: 'string',
+        description: 'Одиниця виміру',
+        enum: ['g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'pcs', 'pinch', 'to_taste'],
+      },
       Category: {
         type: 'object',
-        required: ['id', 'name', 'slug'],
+        required: ['id', 'name', 'slug', 'description', 'sortOrder', 'recipeCount'],
         properties: {
           id: { type: 'integer', example: 3 },
           name: { type: 'string', example: 'Супи' },
           slug: { type: 'string', example: 'supy' },
           description: { type: ['string', 'null'], example: 'Гарячі й холодні супи' },
-          recipeCount: { type: 'integer', description: 'Кількість рецептів у категорії' },
+          sortOrder: { type: 'integer', description: 'Порядок у списку' },
+          recipeCount: {
+            type: 'integer',
+            description: 'Кількість опублікованих рецептів у категорії',
+          },
         },
       },
-      CategoryInput: {
+      CategoryPatch: {
         type: 'object',
-        description: 'Для PATCH усі поля необов’язкові',
-        required: ['name'],
+        description: 'Усі поля необов’язкові: змінюються лише передані',
         properties: {
           name: { type: 'string', minLength: 2, maxLength: 60, example: 'Супи' },
           slug: {
@@ -259,7 +293,7 @@ export const openapiSpec = {
             maxLength: 80,
             pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$',
             description:
-              'Малі латинські літери, цифри й дефіси; якщо не вказано, сервер створить сам',
+              'Малі латинські літери, цифри й дефіси; якщо не вказано (порожній рядок і null теж), сервер створить сам з назви',
             example: 'supy',
           },
           description: { type: ['string', 'null'], maxLength: 500 },
@@ -271,14 +305,30 @@ export const openapiSpec = {
           },
         },
       },
+      CategoryInput: {
+        description: 'Назва обов’язкова',
+        allOf: [{ $ref: '#/components/schemas/CategoryPatch' }, { required: ['name'] }],
+      },
       Ingredient: {
         type: 'object',
         description: 'Харчова цінність вказана на 100 г продукту',
-        required: ['id', 'name', 'group', 'unitKind', 'kcal', 'protein', 'fat', 'carbs'],
+        required: [
+          'id',
+          'name',
+          'group',
+          'unitKind',
+          'kcal',
+          'protein',
+          'fat',
+          'carbs',
+          'densityGPerMl',
+          'gramsPerPiece',
+          'fdcId',
+        ],
         properties: {
           id: { type: 'integer', example: 5 },
           name: { type: 'string', example: 'Буряк' },
-          group: { type: 'string', description: 'Код групи продуктів', example: 'vegetables' },
+          group: { $ref: '#/components/schemas/ProductGroup' },
           unitKind: {
             type: 'string',
             enum: ['MASS', 'VOLUME', 'PIECE'],
@@ -296,13 +346,12 @@ export const openapiSpec = {
           },
         },
       },
-      IngredientInput: {
+      IngredientPatch: {
         type: 'object',
-        description: 'Для PATCH усі поля необов’язкові',
-        required: ['name', 'group', 'unitKind', 'kcal', 'protein', 'fat', 'carbs'],
+        description: 'Усі поля необов’язкові: змінюються лише передані',
         properties: {
           name: { type: 'string', minLength: 2, maxLength: 80, example: 'Буряк' },
-          group: { type: 'string', description: 'Код групи продуктів', example: 'vegetables' },
+          group: { $ref: '#/components/schemas/ProductGroup' },
           unitKind: { type: 'string', enum: ['MASS', 'VOLUME', 'PIECE'] },
           kcal: { type: 'number', minimum: 0, maximum: 900 },
           protein: { type: 'number', minimum: 0, maximum: 100 },
@@ -312,6 +361,13 @@ export const openapiSpec = {
           gramsPerPiece: { type: ['number', 'null'], exclusiveMinimum: 0, maximum: 5000 },
           fdcId: { type: ['integer', 'null'], minimum: 1 },
         },
+      },
+      IngredientInput: {
+        description: 'Назва, група, спосіб вимірювання і харчова цінність обов’язкові',
+        allOf: [
+          { $ref: '#/components/schemas/IngredientPatch' },
+          { required: ['name', 'group', 'unitKind', 'kcal', 'protein', 'fat', 'carbs'] },
+        ],
       },
       IngredientPage: {
         allOf: [
@@ -333,12 +389,15 @@ export const openapiSpec = {
           'slug',
           'title',
           'description',
+          'imageUrl',
+          'imageCredit',
           'category',
           'difficulty',
           'prepMinutes',
           'cookMinutes',
           'totalMinutes',
           'servings',
+          'kcalPerServing',
           'ratingAvg',
           'ratingCount',
           'status',
@@ -350,7 +409,11 @@ export const openapiSpec = {
           slug: { type: 'string', example: 'borshch' },
           title: { type: 'string', example: 'Борщ український' },
           description: { type: 'string', example: 'Наваристий борщ з буряком і капустою' },
-          imageUrl: { type: ['string', 'null'], example: '/uploads/borshch.jpg' },
+          imageUrl: {
+            type: ['string', 'null'],
+            description: 'Шлях до фото на цьому сервері; null, якщо фото немає',
+            example: '/uploads/borshch.jpg',
+          },
           imageCredit: { type: ['string', 'null'], description: 'Автор або джерело фото' },
           category: {
             type: 'object',
@@ -370,7 +433,11 @@ export const openapiSpec = {
             type: ['number', 'null'],
             description: 'Калорійність порції, ккал; null, якщо її не вдалося порахувати',
           },
-          ratingAvg: { type: 'number', description: 'Середня оцінка', example: 4.6 },
+          ratingAvg: {
+            type: 'number',
+            description: 'Середня оцінка до двох знаків; 0, якщо оцінок немає',
+            example: 4.6,
+          },
           ratingCount: { type: 'integer', description: 'Кількість оцінок' },
           status: {
             type: 'string',
@@ -406,6 +473,7 @@ export const openapiSpec = {
           { $ref: '#/components/schemas/RecipeSummary' },
           {
             type: 'object',
+            required: ['rejectReason'],
             properties: {
               rejectReason: {
                 type: ['string', 'null'],
@@ -429,27 +497,39 @@ export const openapiSpec = {
       RecipeIngredient: {
         type: 'object',
         description: 'Рядок інгредієнта в рецепті разом з довідковими даними про продукт',
-        required: ['id', 'ingredientId', 'name', 'group', 'unit', 'quantity', 'position'],
+        required: [
+          'id',
+          'ingredientId',
+          'name',
+          'group',
+          'unit',
+          'quantity',
+          'note',
+          'position',
+          'unitKind',
+          'kcal',
+          'protein',
+          'fat',
+          'carbs',
+          'densityGPerMl',
+          'gramsPerPiece',
+        ],
         properties: {
           id: { type: 'integer', description: 'Ідентифікатор рядка в рецепті' },
           ingredientId: { type: 'integer', description: 'Ідентифікатор продукту в довіднику' },
           name: { type: 'string', example: 'Буряк' },
-          group: { type: 'string', example: 'vegetables' },
-          unit: {
-            type: 'string',
-            enum: ['g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'pcs', 'pinch', 'to_taste'],
-            description: 'Одиниця виміру',
-          },
+          group: { $ref: '#/components/schemas/ProductGroup' },
+          unit: { $ref: '#/components/schemas/Unit' },
           quantity: { type: ['number', 'null'], description: 'Кількість; null для «за смаком»' },
           note: { type: ['string', 'null'], example: 'дрібно нарізати' },
           position: { type: 'integer', description: 'Порядок показу' },
           unitKind: { type: 'string', enum: ['MASS', 'VOLUME', 'PIECE'] },
           kcal: { type: 'number', description: 'ккал на 100 г продукту' },
-          protein: { type: 'number' },
-          fat: { type: 'number' },
-          carbs: { type: 'number' },
-          densityGPerMl: { type: ['number', 'null'] },
-          gramsPerPiece: { type: ['number', 'null'] },
+          protein: { type: 'number', description: 'Білки на 100 г продукту, г' },
+          fat: { type: 'number', description: 'Жири на 100 г продукту, г' },
+          carbs: { type: 'number', description: 'Вуглеводи на 100 г продукту, г' },
+          densityGPerMl: { type: ['number', 'null'], description: 'Густина, г/мл' },
+          gramsPerPiece: { type: ['number', 'null'], description: 'Маса однієї штуки, г' },
         },
       },
       RecipeStep: {
@@ -523,7 +603,9 @@ export const openapiSpec = {
           imageUrl: {
             type: ['string', 'null'],
             maxLength: 500,
-            description: 'Шлях /uploads/… завантаженого зображення або посилання http(s)',
+            pattern: '^(?!.*\\.\\.)/uploads/(?:seed/)?[A-Za-z0-9][A-Za-z0-9._-]*$',
+            description:
+              'Шлях /uploads/<ім’я файлу> зображення, завантаженого через POST /uploads/image, або /uploads/seed/<ім’я файлу> зображення демонстраційних рецептів. Посилання на сторонні сайти не приймаються; порожній рядок означає, що фото немає',
           },
           ingredients: {
             type: 'array',
@@ -550,10 +632,7 @@ export const openapiSpec = {
             maximum: 100000,
             description: 'Обов’язкова для всіх одиниць, крім «за смаком» (там null)',
           },
-          unit: {
-            type: 'string',
-            enum: ['g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'pcs', 'pinch', 'to_taste'],
-          },
+          unit: { $ref: '#/components/schemas/Unit' },
           note: { type: 'string', maxLength: 100, example: 'дрібно нарізати' },
         },
       },
@@ -571,6 +650,7 @@ export const openapiSpec = {
       },
       RecipeRef: {
         type: 'object',
+        description: 'Рецепт після створення чи зміни',
         required: ['id', 'slug', 'status'],
         properties: {
           id: { type: 'integer', example: 12 },
@@ -588,6 +668,104 @@ export const openapiSpec = {
             maxLength: 500,
             description: 'Причина відхилення; обов’язкова (від 3 символів), якщо status = REJECTED',
           },
+        },
+      },
+      ModerationResult: {
+        type: 'object',
+        description: 'Рецепт після рішення модератора',
+        required: ['id', 'status', 'rejectReason'],
+        properties: {
+          id: { type: 'integer', example: 12 },
+          status: { type: 'string', enum: ['PUBLISHED', 'REJECTED'] },
+          rejectReason: {
+            type: ['string', 'null'],
+            description: 'Причина відхилення; null, якщо рецепт опубліковано',
+          },
+        },
+      },
+      AdminRecipe: {
+        type: 'object',
+        description: 'Рецепт у списку модерації',
+        required: [
+          'id',
+          'slug',
+          'title',
+          'status',
+          'rejectReason',
+          'imageUrl',
+          'author',
+          'category',
+          'createdAt',
+          'updatedAt',
+        ],
+        properties: {
+          id: { type: 'integer', example: 12 },
+          slug: { type: 'string', example: 'borshch' },
+          title: { type: 'string', example: 'Борщ український' },
+          status: { type: 'string', enum: ['PENDING', 'PUBLISHED', 'REJECTED'] },
+          rejectReason: { type: ['string', 'null'], description: 'Причина відхилення' },
+          imageUrl: { type: ['string', 'null'], example: '/uploads/borshch.jpg' },
+          author: {
+            type: 'object',
+            required: ['id', 'name'],
+            properties: {
+              id: { type: 'integer' },
+              name: { type: 'string', example: 'Олена Коваленко' },
+            },
+          },
+          category: {
+            type: 'object',
+            required: ['id', 'name'],
+            properties: {
+              id: { type: 'integer', example: 3 },
+              name: { type: 'string', example: 'Супи' },
+            },
+          },
+          createdAt: { type: 'string', format: 'date-time' },
+          updatedAt: { type: 'string', format: 'date-time', description: 'Остання зміна рецепта' },
+        },
+      },
+      AdminRecipePage: {
+        allOf: [
+          { $ref: '#/components/schemas/PageInfo' },
+          {
+            type: 'object',
+            required: ['items'],
+            properties: {
+              items: { type: 'array', items: { $ref: '#/components/schemas/AdminRecipe' } },
+            },
+          },
+        ],
+      },
+      AdminStats: {
+        type: 'object',
+        description: 'Лічильники сайту',
+        required: [
+          'users',
+          'admins',
+          'blockedUsers',
+          'recipes',
+          'ratings',
+          'ingredients',
+          'categories',
+        ],
+        properties: {
+          users: { type: 'integer', description: 'Усього користувачів' },
+          admins: { type: 'integer', description: 'З них адміністраторів' },
+          blockedUsers: { type: 'integer', description: 'Заблокованих користувачів' },
+          recipes: {
+            type: 'object',
+            description: 'Кількість рецептів за статусами',
+            required: ['PUBLISHED', 'PENDING', 'REJECTED'],
+            properties: {
+              PUBLISHED: { type: 'integer' },
+              PENDING: { type: 'integer' },
+              REJECTED: { type: 'integer' },
+            },
+          },
+          ratings: { type: 'integer', description: 'Усього оцінок' },
+          ingredients: { type: 'integer', description: 'Інгредієнтів у довіднику' },
+          categories: { type: 'integer', description: 'Категорій' },
         },
       },
       WhatToCookItem: {
@@ -700,7 +878,16 @@ export const openapiSpec = {
       },
       ShoppingListItem: {
         type: 'object',
-        required: ['id', 'name', 'group', 'quantity', 'unit', 'checked', 'position'],
+        required: [
+          'id',
+          'ingredientId',
+          'name',
+          'group',
+          'quantity',
+          'unit',
+          'checked',
+          'position',
+        ],
         properties: {
           id: { type: 'integer' },
           ingredientId: {
@@ -708,9 +895,9 @@ export const openapiSpec = {
             description: 'null, якщо інгредієнт потім видалили з довідника',
           },
           name: { type: 'string', example: 'Буряк' },
-          group: { type: 'string', example: 'vegetables' },
+          group: { $ref: '#/components/schemas/ProductGroup' },
           quantity: { type: ['number', 'null'], description: 'null для «за смаком»' },
-          unit: { type: 'string', example: 'g' },
+          unit: { $ref: '#/components/schemas/Unit' },
           checked: { type: 'boolean', description: 'Чи куплено' },
           position: { type: 'integer' },
         },
@@ -783,6 +970,7 @@ export const openapiSpec = {
               'application/json': {
                 schema: {
                   type: 'object',
+                  required: ['status', 'db', 'uptime'],
                   properties: {
                     status: { type: 'string', example: 'ok' },
                     db: { type: 'string', example: 'ok' },
@@ -802,6 +990,7 @@ export const openapiSpec = {
               'application/json': {
                 schema: {
                   type: 'object',
+                  required: ['status', 'db', 'uptime'],
                   properties: {
                     status: { type: 'string', example: 'error' },
                     db: { type: 'string', example: 'error' },
@@ -844,7 +1033,8 @@ export const openapiSpec = {
             },
           },
           400: { $ref: '#/components/responses/BadRequest' },
-          409: { $ref: '#/components/responses/Conflict' },
+          409: errorResponse('Користувач з такою поштою вже зареєстрований (EMAIL_TAKEN)'),
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
           429: { $ref: '#/components/responses/TooManyRequests' },
         },
@@ -872,7 +1062,9 @@ export const openapiSpec = {
             },
           },
           400: { $ref: '#/components/responses/BadRequest' },
-          401: { $ref: '#/components/responses/Unauthorized' },
+          401: errorResponse('Неправильна пошта або пароль (INVALID_CREDENTIALS)'),
+          403: { $ref: '#/components/responses/Blocked' },
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
           429: { $ref: '#/components/responses/TooManyRequests' },
         },
@@ -883,7 +1075,17 @@ export const openapiSpec = {
         tags: ['Автентифікація'],
         summary: 'Вихід з облікового запису',
         description: 'Видаляє cookie token.',
-        responses: { 204: { description: 'Вихід виконано' } },
+        responses: {
+          204: {
+            description: 'Вихід виконано',
+            headers: {
+              'Set-Cookie': {
+                description: 'Порожня cookie token, яка видаляє попередню',
+                schema: { type: 'string' },
+              },
+            },
+          },
+        },
       },
     },
     '/auth/me': {
@@ -899,6 +1101,7 @@ export const openapiSpec = {
             },
           },
           401: { $ref: '#/components/responses/Unauthorized' },
+          403: { $ref: '#/components/responses/Blocked' },
         },
       },
     },
@@ -936,7 +1139,8 @@ export const openapiSpec = {
           400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
-          409: { $ref: '#/components/responses/Conflict' },
+          409: errorResponse('Категорія з такою назвою або адресою вже існує (NAME_TAKEN)'),
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -951,7 +1155,7 @@ export const openapiSpec = {
         requestBody: {
           required: true,
           content: {
-            'application/json': { schema: { $ref: '#/components/schemas/CategoryInput' } },
+            'application/json': { schema: { $ref: '#/components/schemas/CategoryPatch' } },
           },
         },
         responses: {
@@ -963,7 +1167,8 @@ export const openapiSpec = {
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
           404: { $ref: '#/components/responses/NotFound' },
-          409: { $ref: '#/components/responses/Conflict' },
+          409: errorResponse('Категорія з такою назвою або адресою вже існує (NAME_TAKEN)'),
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -975,10 +1180,11 @@ export const openapiSpec = {
         parameters: [{ $ref: '#/components/parameters/CategoryId' }],
         responses: {
           204: { description: 'Категорію видалено' },
+          400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
           404: { $ref: '#/components/responses/NotFound' },
-          409: { $ref: '#/components/responses/Conflict' },
+          409: errorResponse('У категорії є рецепти, тому її не можна видалити (CATEGORY_IN_USE)'),
         },
       },
     },
@@ -990,14 +1196,14 @@ export const openapiSpec = {
           {
             name: 'q',
             in: 'query',
-            description: 'Частина назви інгредієнта',
+            description: 'Частина назви інгредієнта, без урахування регістру',
             schema: { type: 'string' },
           },
           {
             name: 'group',
             in: 'query',
-            description: 'Код групи продуктів, наприклад vegetables',
-            schema: { type: 'string' },
+            description: 'Код групи продуктів; невідомий код дає 400',
+            schema: { $ref: '#/components/schemas/ProductGroup' },
           },
           { $ref: '#/components/parameters/Page' },
           { $ref: '#/components/parameters/Limit' },
@@ -1009,6 +1215,7 @@ export const openapiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/IngredientPage' } },
             },
           },
+          400: { $ref: '#/components/responses/BadRequest' },
         },
       },
       post: {
@@ -1032,7 +1239,8 @@ export const openapiSpec = {
           400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
-          409: { $ref: '#/components/responses/Conflict' },
+          409: errorResponse('Інгредієнт з такою назвою вже є в довіднику (NAME_TAKEN)'),
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -1049,6 +1257,7 @@ export const openapiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/Ingredient' } },
             },
           },
+          400: { $ref: '#/components/responses/BadRequest' },
           404: { $ref: '#/components/responses/NotFound' },
         },
       },
@@ -1061,7 +1270,7 @@ export const openapiSpec = {
         requestBody: {
           required: true,
           content: {
-            'application/json': { schema: { $ref: '#/components/schemas/IngredientInput' } },
+            'application/json': { schema: { $ref: '#/components/schemas/IngredientPatch' } },
           },
         },
         responses: {
@@ -1075,7 +1284,8 @@ export const openapiSpec = {
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
           404: { $ref: '#/components/responses/NotFound' },
-          409: { $ref: '#/components/responses/Conflict' },
+          409: errorResponse('Інгредієнт з такою назвою вже є в довіднику (NAME_TAKEN)'),
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -1087,10 +1297,13 @@ export const openapiSpec = {
         parameters: [{ $ref: '#/components/parameters/IngredientId' }],
         responses: {
           204: { description: 'Інгредієнт видалено' },
+          400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
           404: { $ref: '#/components/responses/NotFound' },
-          409: { $ref: '#/components/responses/Conflict' },
+          409: errorResponse(
+            'Інгредієнт використовується в рецептах, тому його не можна видалити (INGREDIENT_IN_USE)',
+          ),
         },
       },
     },
@@ -1099,7 +1312,7 @@ export const openapiSpec = {
         tags: ['Пошук'],
         summary: 'Пошук опублікованих рецептів',
         description:
-          'Усі параметри необов’язкові. Порожній параметр дорівнює відсутньому. Результат розбито на сторінки.',
+          'Усі параметри необов’язкові. Порожній параметр дорівнює відсутньому. Результат розбито на сторінки. Значення поза вказаними межами дають 400 з переліком у details.',
         parameters: [
           {
             name: 'q',
@@ -1111,7 +1324,12 @@ export const openapiSpec = {
             name: 'category',
             in: 'query',
             description: 'Slug категорії',
-            schema: { type: 'string', example: 'supy' },
+            schema: {
+              type: 'string',
+              maxLength: 80,
+              pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$',
+              example: 'supy',
+            },
           },
           {
             name: 'include',
@@ -1194,7 +1412,11 @@ export const openapiSpec = {
           },
           400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
+          403: { $ref: '#/components/responses/Blocked' },
+          409: errorResponse(
+            'Одночасний запит зайняв той самий slug або видалив категорію чи інгредієнт (CONFLICT)',
+          ),
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -1248,13 +1470,15 @@ export const openapiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/RecipeDetail' } },
             },
           },
+          400: { $ref: '#/components/responses/BadRequest' },
           404: { $ref: '#/components/responses/NotFound' },
         },
       },
       patch: {
         tags: ['Рецепти'],
         summary: 'Зміна рецепта',
-        description: 'Лише для автора і адміністратора. Передається повний рецепт.',
+        description:
+          'Лише для автора і адміністратора. Передається повний рецепт. Зміни автора знову йдуть на модерацію (статус PENDING, причина відхилення стирається), адміністратор зберігає статус.',
         security: [{ cookieAuth: [] }],
         parameters: [{ $ref: '#/components/parameters/RecipeId' }],
         requestBody: {
@@ -1270,6 +1494,10 @@ export const openapiSpec = {
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
           404: { $ref: '#/components/responses/NotFound' },
+          409: errorResponse(
+            'Одночасний запит зайняв той самий slug або видалив категорію чи інгредієнт (CONFLICT)',
+          ),
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -1281,6 +1509,7 @@ export const openapiSpec = {
         parameters: [{ $ref: '#/components/parameters/RecipeId' }],
         responses: {
           204: { description: 'Рецепт видалено' },
+          400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
           404: { $ref: '#/components/responses/NotFound' },
@@ -1292,14 +1521,15 @@ export const openapiSpec = {
         tags: ['PDF-звіти'],
         summary: 'Картка рецепта у PDF',
         description:
-          'Гість отримує PDF опублікованого рецепта, автор і адміністратор — ще й неопублікованого. Кількості інгредієнтів перераховуються на вказану кількість порцій.',
+          'Гість отримує PDF опублікованого рецепта, автор і адміністратор — ще й неопублікованого. Кількості інгредієнтів перераховуються на вказану кількість порцій. Якщо фото рецепта вставити не вдається, PDF будується без нього.',
         security: [{}, { cookieAuth: [] }],
         parameters: [
-          { $ref: '#/components/parameters/RecipeId' },
+          { $ref: '#/components/parameters/RecipeIdOrSlug' },
           {
             name: 'servings',
             in: 'query',
-            description: 'Кількість порцій; якщо не вказано, береться кількість порцій з рецепта',
+            description:
+              'Кількість порцій, лише цифри; якщо не вказано, береться кількість порцій з рецепта. Інше значення дає 400',
             schema: { type: 'integer', minimum: 1, maximum: 50 },
           },
         ],
@@ -1344,12 +1574,12 @@ export const openapiSpec = {
           },
           400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: {
-            description:
-              'Власний рецепт оцінити не можна (код OWN_RECIPE) або користувача заблоковано (код USER_BLOCKED)',
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
-          },
-          404: { $ref: '#/components/responses/NotFound' },
+          403: errorResponse(
+            'Власний рецепт оцінити не можна (OWN_RECIPE) або обліковий запис заблоковано (USER_BLOCKED)',
+          ),
+          404: errorResponse('Рецепта немає або це чужий неопублікований рецепт (NOT_FOUND)'),
+          409: errorResponse('Адміністратор намагається оцінити неопублікований рецепт (CONFLICT)'),
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -1361,9 +1591,10 @@ export const openapiSpec = {
         parameters: [{ $ref: '#/components/parameters/RecipeId' }],
         responses: {
           204: { description: 'Оцінку прибрано' },
+          400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
-          404: { $ref: '#/components/responses/NotFound' },
+          403: { $ref: '#/components/responses/Blocked' },
+          404: errorResponse('Рецепта немає або це чужий неопублікований рецепт (NOT_FOUND)'),
         },
       },
     },
@@ -1386,7 +1617,8 @@ export const openapiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/RatingPage' } },
             },
           },
-          404: { $ref: '#/components/responses/NotFound' },
+          400: { $ref: '#/components/responses/BadRequest' },
+          404: errorResponse('Рецепта немає або це чужий неопублікований рецепт (NOT_FOUND)'),
         },
       },
     },
@@ -1429,10 +1661,11 @@ export const openapiSpec = {
               },
             },
           },
-          400: { $ref: '#/components/responses/BadRequest' },
+          400: errorResponse(
+            'Файл не надіслано (FILE_REQUIRED), це не JPEG, PNG чи WebP (UNSUPPORTED_FILE_TYPE), файл завеликий (LIMIT_FILE_SIZE), у формі зайві поля, частини чи файли (LIMIT_FIELD_COUNT, LIMIT_PART_COUNT, LIMIT_FILE_COUNT, LIMIT_UNEXPECTED_FILE) або форму не вдалося прочитати (BAD_REQUEST)',
+          ),
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
-          413: { $ref: '#/components/responses/PayloadTooLarge' },
+          403: { $ref: '#/components/responses/Blocked' },
         },
       },
     },
@@ -1452,7 +1685,7 @@ export const openapiSpec = {
             },
           },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
+          403: { $ref: '#/components/responses/Blocked' },
         },
       },
     },
@@ -1464,10 +1697,11 @@ export const openapiSpec = {
         security: [{ cookieAuth: [] }],
         parameters: [{ $ref: '#/components/parameters/FavoriteRecipeId' }],
         responses: {
-          201: { description: 'Рецепт в обраному' },
+          201: { description: 'Рецепт в обраному, тіло відповіді порожнє' },
+          400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
-          404: { $ref: '#/components/responses/NotFound' },
+          403: { $ref: '#/components/responses/Blocked' },
+          404: errorResponse('Рецепта немає або він не опублікований (NOT_FOUND)'),
         },
       },
       delete: {
@@ -1478,9 +1712,9 @@ export const openapiSpec = {
         parameters: [{ $ref: '#/components/parameters/FavoriteRecipeId' }],
         responses: {
           204: { description: 'Рецепта немає в обраному' },
+          400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
-          404: { $ref: '#/components/responses/NotFound' },
+          403: { $ref: '#/components/responses/Blocked' },
         },
       },
     },
@@ -1504,7 +1738,7 @@ export const openapiSpec = {
             },
           },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
+          403: { $ref: '#/components/responses/Blocked' },
         },
       },
       post: {
@@ -1528,8 +1762,9 @@ export const openapiSpec = {
           },
           400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
-          404: { $ref: '#/components/responses/NotFound' },
+          403: { $ref: '#/components/responses/Blocked' },
+          404: errorResponse('Рецепта немає або це чужий неопублікований рецепт (NOT_FOUND)'),
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -1548,8 +1783,9 @@ export const openapiSpec = {
               'application/json': { schema: { $ref: '#/components/schemas/ShoppingList' } },
             },
           },
+          400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
+          403: { $ref: '#/components/responses/Blocked' },
           404: { $ref: '#/components/responses/NotFound' },
         },
       },
@@ -1560,8 +1796,9 @@ export const openapiSpec = {
         parameters: [{ $ref: '#/components/parameters/ShoppingListId' }],
         responses: {
           204: { description: 'Список видалено' },
+          400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
+          403: { $ref: '#/components/responses/Blocked' },
           404: { $ref: '#/components/responses/NotFound' },
         },
       },
@@ -1590,8 +1827,9 @@ export const openapiSpec = {
           },
           400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
+          403: { $ref: '#/components/responses/Blocked' },
           404: { $ref: '#/components/responses/NotFound' },
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -1619,7 +1857,7 @@ export const openapiSpec = {
           },
           400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
+          403: { $ref: '#/components/responses/Blocked' },
           404: { $ref: '#/components/responses/NotFound' },
         },
       },
@@ -1641,7 +1879,7 @@ export const openapiSpec = {
             },
           },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
+          403: { $ref: '#/components/responses/Blocked' },
         },
       },
     },
@@ -1661,7 +1899,7 @@ export const openapiSpec = {
             },
           },
           401: { $ref: '#/components/responses/Unauthorized' },
-          403: { $ref: '#/components/responses/Forbidden' },
+          403: { $ref: '#/components/responses/Blocked' },
         },
       },
     },
@@ -1669,14 +1907,19 @@ export const openapiSpec = {
       get: {
         tags: ['Адміністрування'],
         summary: 'Рецепти для модерації',
-        description: 'Лише для адміністратора.',
+        description:
+          'Лише для адміністратора. Спочатку нещодавно змінені. Без параметра status показуються рецепти на модерації (PENDING).',
         security: [{ cookieAuth: [] }],
         parameters: [
           {
             name: 'status',
             in: 'query',
             description: 'Показати лише рецепти з таким статусом',
-            schema: { type: 'string', enum: ['PENDING', 'PUBLISHED', 'REJECTED'] },
+            schema: {
+              type: 'string',
+              enum: ['PENDING', 'PUBLISHED', 'REJECTED'],
+              default: 'PENDING',
+            },
           },
           { $ref: '#/components/parameters/Page' },
           { $ref: '#/components/parameters/Limit' },
@@ -1685,7 +1928,7 @@ export const openapiSpec = {
           200: {
             description: 'Сторінка рецептів',
             content: {
-              'application/json': { schema: { $ref: '#/components/schemas/RecipeSummaryPage' } },
+              'application/json': { schema: { $ref: '#/components/schemas/AdminRecipePage' } },
             },
           },
           400: { $ref: '#/components/responses/BadRequest' },
@@ -1710,12 +1953,15 @@ export const openapiSpec = {
         responses: {
           200: {
             description: 'Статус змінено',
-            content: { 'application/json': { schema: { $ref: '#/components/schemas/RecipeRef' } } },
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/ModerationResult' } },
+            },
           },
           400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
           404: { $ref: '#/components/responses/NotFound' },
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -1768,7 +2014,8 @@ export const openapiSpec = {
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },
           404: { $ref: '#/components/responses/NotFound' },
-          409: { $ref: '#/components/responses/Conflict' },
+          409: errorResponse('Адміністратор змінює власний обліковий запис (CANNOT_MODIFY_SELF)'),
+          413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },
       },
@@ -1782,7 +2029,9 @@ export const openapiSpec = {
         responses: {
           200: {
             description: 'Зведена статистика сайту',
-            content: { 'application/json': { schema: { type: 'object' } } },
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/AdminStats' } },
+            },
           },
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Forbidden' },

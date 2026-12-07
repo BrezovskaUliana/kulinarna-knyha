@@ -86,7 +86,7 @@ describe('recipeInputSchema', () => {
       quantity: 500,
       unit: 'g',
     });
-    // Фото демонстраційних рецептів лежать у /uploads/seed/; інші підпапки й «..» не проходять
+    // Фото демонстраційних рецептів лежать у /uploads/seed/; інші підпапки, «..» і посилання http(s) не проходять
     expect(
       issues(recipeInputSchema, { ...recipe, imageUrl: '/uploads/seed/borshch-ukrainskyi.jpg' }),
     ).toEqual([]);
@@ -94,9 +94,10 @@ describe('recipeInputSchema', () => {
       '/uploads/%2e%2e/%2e%2e/server/.env',
       '/uploads/seed/../x',
       '/uploads/other/x.jpg',
+      'https://example.com/photo.jpg',
     ]) {
       expect(issues(recipeInputSchema, { ...recipe, imageUrl })).toEqual([
-        ['imageUrl', 'Вкажіть посилання http(s) або шлях до завантаженого зображення'],
+        ['imageUrl', 'Вкажіть шлях до завантаженого зображення'],
       ]);
     }
   });

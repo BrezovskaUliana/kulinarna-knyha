@@ -72,13 +72,28 @@ const pluralRules = new Intl.PluralRules('uk');
 const SERVINGS_WORDS = { one: 'порція', few: 'порції', many: 'порцій', other: 'порції' };
 const SERVINGS_WORDS_AFTER_NA = { one: 'порцію', few: 'порції', many: 'порцій', other: 'порції' };
 
+// Фото, яке pdfkit не зміг вставити в документ (див. drawPhoto)
+class PhotoError extends Error {}
+
 // Картка рецепта на servings порцій (не задано — скільки в рецепті). PDF бачать ті самі
 // користувачі, що й сторінку рецепта: чужий неопублікований рецепт дає 404.
 export async function recipePdf(idOrSlug, user, servings) {
   const recipe = await findVisibleRecipe(idOrSlug, user);
   const portions = servings ?? recipe.servings;
   const lines = scaleIngredients(toRecipeLines(recipe), recipe.servings, portions);
-  const pdf = await buildPdf(recipe.title, (doc) => drawRecipe(doc, recipe, lines, portions));
+  const build = (withPhoto) =>
+    buildPdf(recipe.title, (doc) => drawRecipe(doc, recipe, lines, portions, withPhoto));
+  let pdf;
+  try {
+    pdf = await build(true);
+  } catch (error) {
+    // Документ, у який не вдалося вставити фото, завершити вже не можна, тому будуємо
+    // картку заново без фото. Інші помилки не повторюємо: вони дають відповідь 500.
+    if (!(error instanceof PhotoError)) {
+      throw error;
+    }
+    pdf = await build(false);
+  }
   return { pdf, slug: recipe.slug, title: recipe.title };
 }
 
@@ -123,7 +138,7 @@ function buildPdf(title, draw) {
   });
 }
 
-function drawRecipe(doc, recipe, lines, servings) {
+function drawRecipe(doc, recipe, lines, servings, withPhoto) {
   drawTitle(doc, recipe.title);
   doc.font('regular').fontSize(SIZE.subtitle).fillColor(COLORS.accent).text(recipe.category.name);
   doc.moveDown(0.6);
@@ -138,7 +153,9 @@ function drawRecipe(doc, recipe, lines, servings) {
     .text(`Складність: ${DIFFICULTY_LABELS[recipe.difficulty]} · Порцій: ${servings}`, {
       lineGap: LINE_GAP,
     });
-  drawPhoto(doc, recipe);
+  if (withPhoto) {
+    drawPhoto(doc, recipe);
+  }
   drawIngredients(doc, recipe, lines, servings);
   drawNutrition(doc, lines, servings);
   drawSteps(doc, recipe.steps);
@@ -151,7 +168,13 @@ function drawPhoto(doc, recipe) {
     return;
   }
   doc.moveDown(1);
-  doc.image(photo, { fit: [contentWidth(doc), PHOTO_MAX_HEIGHT], align: 'center' });
+  // Пікселі деяких PNG (наприклад, з прозорістю) pdfkit розпаковує лише тут, під час вставлення.
+  // Якщо вони зіпсовані, у документі лишається недописаний об’єкт фото, і файл не завершиться.
+  try {
+    doc.image(photo, { fit: [contentWidth(doc), PHOTO_MAX_HEIGHT], align: 'center' });
+  } catch {
+    throw new PhotoError('Не вдалося вставити фото');
+  }
   if (recipe.imageCredit) {
     doc.font('regular').fontSize(SIZE.small).fillColor(COLORS.muted);
     doc.moveDown(0.3).text(recipe.imageCredit, { align: 'center' });
