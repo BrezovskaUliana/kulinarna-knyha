@@ -1,0 +1,17 @@
+# Не потрапляє в контекст збирання образу
+.git
+.gitignore
+.env
+node_modules
+**/node_modules
+client/dist
+server/generated
+server/data
+server/uploads
+coverage
+playwright-report
+test-results
+lighthouse-reports
+deploy
+.DS_Store
+*.log
