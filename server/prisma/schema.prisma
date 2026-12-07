@@ -1,0 +1,218 @@
+// Схема бази даних «Електронної кулінарної книги» (Prisma 7 + SQLite).
+// Адреса бази задається в prisma.config.js, а не тут.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UnitKind {
+  MASS
+  VOLUME
+  PIECE
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum RecipeStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(USER)
+  isBlocked    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  recipes       Recipe[]
+  favorites     Favorite[]
+  ratings       Rating[]
+  shoppingLists ShoppingList[]
+}
+
+model Category {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  sortOrder   Int     @default(0)
+
+  recipes Recipe[]
+}
+
+// Довідник інгредієнтів; харчова цінність на 100 г
+model Ingredient {
+  id            Int      @id @default(autoincrement())
+  name          String   @unique
+  group         String
+  unitKind      UnitKind
+  kcal          Float
+  protein       Float
+  fat           Float
+  carbs         Float
+  densityGPerMl Float?
+  gramsPerPiece Float?
+  fdcId         Int?
+
+  recipeIngredients RecipeIngredient[]
+  shoppingListItems ShoppingListItem[]
+}
+
+model Recipe {
+  id           Int          @id @default(autoincrement())
+  title        String
+  slug         String       @unique
+  description  String
+  servings     Int
+  prepMinutes  Int
+  cookMinutes  Int
+  difficulty   Difficulty
+  imageUrl     String?
+  imageCredit  String?
+  status       RecipeStatus @default(PENDING)
+  rejectReason String?
+  ratingAvg    Float        @default(0)
+  ratingCount  Int          @default(0)
+  authorId     Int
+  categoryId   Int
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  // Автора, який має рецепти, і категорію, у якій є рецепти, видалити не можна
+  author   User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  steps               RecipeStep[]
+  ingredients         RecipeIngredient[]
+  favorites           Favorite[]
+  ratings             Rating[]
+  shoppingListRecipes ShoppingListRecipe[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([createdAt])
+  @@index([authorId])
+}
+
+model RecipeStep {
+  id       Int    @id @default(autoincrement())
+  recipeId Int
+  position Int
+  text     String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([recipeId])
+}
+
+model RecipeIngredient {
+  id           Int     @id @default(autoincrement())
+  recipeId     Int
+  ingredientId Int
+  /// NULL — «за смаком», кількість не вказується
+  quantity     Float?
+  unit         String
+  note         String?
+  position     Int
+
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  // Інгредієнт, який є в рецептах, видалити не можна
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@index([recipeId])
+  @@index([ingredientId])
+}
+
+model Favorite {
+  userId    Int
+  recipeId  Int
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recipeId])
+  @@index([recipeId])
+}
+
+// Одна оцінка від користувача на рецепт; діапазон 1–5 перевіряє спільна zod-схема
+model Rating {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  recipeId  Int
+  value     Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+  @@index([recipeId])
+}
+
+model ShoppingList {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String
+  createdAt DateTime @default(now())
+
+  user    User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipes ShoppingListRecipe[]
+  items   ShoppingListItem[]
+
+  @@index([userId])
+}
+
+// З яких рецептів і на скільки порцій складено список
+model ShoppingListRecipe {
+  listId   Int
+  recipeId Int
+  servings Int
+
+  list   ShoppingList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  recipe Recipe       @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([listId, recipeId])
+}
+
+model ShoppingListItem {
+  id           Int     @id @default(autoincrement())
+  listId       Int
+  ingredientId Int?
+  // Назва зберігається в самому пункті списку
+  name         String
+  group        String
+  quantity     Float?
+  unit         String
+  checked      Boolean @default(false)
+  position     Int
+
+  list       ShoppingList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  // Після видалення інгредієнта з довідника пункт лишається, ingredientId стає NULL
+  ingredient Ingredient?  @relation(fields: [ingredientId], references: [id], onDelete: SetNull)
+
+  @@index([listId])
+}

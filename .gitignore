@@ -1,0 +1,12 @@
+node_modules/
+client/dist/
+server/data/
+server/uploads/
+server/generated/
+.env
+playwright-report/
+test-results/
+coverage/
+lighthouse-reports/
+.DS_Store
+*.log

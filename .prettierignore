@@ -1,0 +1,10 @@
+package-lock.json
+client/dist
+server/generated
+server/data
+server/uploads
+server/prisma/migrations
+coverage
+playwright-report
+test-results
+lighthouse-reports
