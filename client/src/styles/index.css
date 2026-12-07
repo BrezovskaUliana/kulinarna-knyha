@@ -1,1 +1,197 @@
+/* Тема «кулінарного журналу»: кремовий папір, коричневе чорнило, теракота й шафран.
+   Шрифти з кирилицею підключені з пакетів @fontsource — Vite кладе файли woff2 у збірку, CDN не потрібен. */
 @import 'tailwindcss';
+@import '@fontsource-variable/playfair-display';
+@import '@fontsource-variable/playfair-display/wght-italic.css';
+@import '@fontsource-variable/manrope';
+@import './print.css';
+
+@theme {
+  --font-display:
+    'Playfair Display Variable', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans:
+    'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+
+  /* Папір і чорнило */
+  --color-paper: #faf5ec;
+  --color-paper-deep: #f1e7d8;
+  --color-surface: #fffcf7;
+  --color-ink: #2a1c13;
+  --color-ink-soft: #4b3b30;
+  --color-muted: #6f5e51;
+  --color-cream-muted: #d2c2af;
+  /* Тонкі лінії (декор) і межі полів (контраст ≥ 3:1) */
+  --color-line: #e5d9c8;
+  --color-line-strong: #9c8672;
+
+  /* Теракота — основний акцент */
+  --color-primary: #b04a2c;
+  --color-primary-hover: #963d23;
+  --color-primary-active: #7e321c;
+  --color-primary-strong: #9a3f24;
+  --color-primary-soft: #f7e2d7;
+
+  /* Шафран — зірки рейтингу й попередження */
+  --color-saffron: #b97c10;
+  --color-saffron-strong: #84560a;
+  --color-saffron-soft: #fbebc6;
+
+  /* Шавлія — успіх */
+  --color-sage: #5c7a55;
+  --color-sage-strong: #3f5a3a;
+  --color-sage-soft: #e3ebdc;
+
+  /* Помилки й небезпечні дії */
+  --color-danger: #a8322a;
+  --color-danger-hover: #8e2821;
+  --color-danger-strong: #932a23;
+  --color-danger-soft: #f9e0dc;
+
+  /* М’які теплі тіні */
+  --shadow-card: 0 1px 2px rgb(68 40 20 / 0.05), 0 10px 30px -14px rgb(68 40 20 / 0.22);
+  --shadow-lift: 0 2px 6px rgb(68 40 20 / 0.06), 0 24px 48px -20px rgb(68 40 20 / 0.32);
+  --shadow-pop: 0 18px 50px -16px rgb(42 28 19 / 0.45);
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-toast-in: toast-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop-in: pop-in 0.18s ease-out;
+
+  @keyframes shimmer {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.98);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.375rem) scale(0.98);
+    }
+  }
+}
+
+@layer base {
+  /* Поки відкрите модальне вікно чи мобільне меню, сторінка під ним не прокручується;
+     місце під смугу прокрутки лишається зарезервованим — сторінка не «стрибає» */
+  html:has(dialog:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  /* Рамка фокусу з двох кольорів: темна лінія і світлий проміжок —
+     видно і на кремовому тлі, і на теракотовій кнопці. На темних блоках кольори міняються місцями. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--color-ink));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-halo, var(--color-paper));
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-primary) 28%, var(--color-paper));
+    color: var(--color-ink);
+  }
+
+  /* Користувач просить менше руху — вимикаємо анімації й переходи */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Центрована колонка вмісту з бічними відступами */
+@utility page-container {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @variant sm {
+    padding-inline: 1.5rem;
+  }
+  @variant lg {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Заголовок сторінки — великий журнальний серифний шрифт */
+@utility page-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.35rem + 2.4vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Маленький надзаголовок великими літерами з розрядкою */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Темний блок (підвал, сповіщення): світлий текст і світла рамка фокусу */
+@utility surface-ink {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  --focus-ring: var(--color-paper);
+  --focus-halo: var(--color-ink);
+}
+
+/* Заглушка під час завантаження з м’яким відблиском */
+@utility skeleton {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-paper-deep) 40%,
+    var(--color-surface) 50%,
+    var(--color-paper-deep) 60%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
