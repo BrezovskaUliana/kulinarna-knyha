@@ -1,0 +1,34 @@
+{
+  "name": "cookbook",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/setup-env.js && npm run build -w server && npm run build -w client",
+    "start": "npm run start -w server",
+    "dev": "node scripts/setup-env.js && concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "test": "npm run test --workspaces --if-present",
+    "seed": "npm run db:seed -w server",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "1.63.0",
+    "autocannon": "^9.0.0",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "lighthouse": "^13.7.0",
+    "prettier": "^3.10.2"
+  }
+}
