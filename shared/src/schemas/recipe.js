@@ -12,11 +12,14 @@ function dropQuantityToTaste(line) {
   return line?.unit === 'to_taste' ? { ...line, quantity: null } : line;
 }
 
-// Зображення: файл у /uploads/ (лише ім’я файлу з латинських літер, цифр, крапки, дефіса чи підкреслення —
-// без підпапок, кодованих символів і «..») або посилання http(s)
+// Зображення: файл у /uploads/ або у /uploads/seed/, куди seed копіює фото демонстраційних рецептів
+// (лише ім’я файлу з латинських літер, цифр, крапки, дефіса чи підкреслення — без інших підпапок,
+// кодованих символів і «..»), або посилання http(s)
 function isImageUrl(value) {
   if (value.startsWith('/uploads/')) {
-    return /^\/uploads\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value) && !value.includes('..');
+    return (
+      /^\/uploads\/(?:seed\/)?[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value) && !value.includes('..')
+    );
   }
   return httpUrl.safeParse(value).success;
 }

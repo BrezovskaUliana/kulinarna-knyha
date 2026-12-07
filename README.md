@@ -21,7 +21,7 @@ npm run build
 npm start
 ```
 
-Застосунок буде доступний за адресою http://localhost:3000. Порт задається змінною `PORT` у файлі `.env`; сам файл створюється зі зразка `.env.example` під час `npm run build` або `npm run dev`.
+Застосунок буде доступний за адресою http://localhost:7860. Порт задається змінною `PORT` у файлі `.env`; сам файл створюється зі зразка `.env.example` під час `npm run build` або `npm run dev`.
 
 ## Режим розробки
 

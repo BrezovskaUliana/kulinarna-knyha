@@ -3,12 +3,13 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-// Порт сервера беремо з кореневого .env; змінна PORT з оболонки має пріоритет
+// Порт сервера беремо з кореневого .env; змінна PORT з оболонки має пріоритет.
+// Без PORT — 7860, як і на сервері (server/src/config/env.js)
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, rootDir, '');
-  const serverPort = Number(env.PORT ?? 3000);
+  const serverPort = Number(env.PORT || 7860);
   const serverUrl = `http://localhost:${serverPort}`;
 
   return {
