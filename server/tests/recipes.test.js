@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { env } from '../src/config/env.js';
 import { prisma } from '../src/models/prisma.js';
 import { slugify } from '../src/utils/slugify.js';
-import { createCategory, createIngredient, createRecipe, recipeBody } from './catalogFixtures.js';
+import { createCategory, createIngredient, createRecipe, recipeBody } from './recipeFixtures.js';
 import { createUser, resetDb, signedInAs } from './helpers.js';
 
 describe('recipe slugs', () => {

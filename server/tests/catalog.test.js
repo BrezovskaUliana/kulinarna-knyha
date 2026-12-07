@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createCategory, createIngredient, createRecipe } from './catalogFixtures.js';
+import { createCategory, createIngredient, createRecipe } from './recipeFixtures.js';
 import { createTestApp, createUser, resetDb, signedInAs } from './helpers.js';
 
 const app = createTestApp();
