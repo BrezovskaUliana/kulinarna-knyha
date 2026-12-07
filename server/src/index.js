@@ -1,34 +1,36 @@
-import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
-import express from 'express';
-import { env } from './config/env.js';
+import { createApp } from './app.js';
+import { env, ensureJwtSecret } from './config/env.js';
+import { prisma } from './models/prisma.js';
 
-const app = express();
+// У production без JWT_SECRET процес завершується тут, ще до запуску сервера
+ensureJwtSecret();
 
-app.use(express.json());
+const app = createApp();
 
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', uptime: process.uptime() });
+// Express 5 передає помилку запуску (наприклад, зайнятий порт) у цей callback
+const server = app.listen(env.port, (error) => {
+  if (error) {
+    if (error.code === 'EADDRINUSE') {
+      console.error(
+        `Порт ${env.port} уже зайнятий іншою програмою. Закрийте її або задайте інший порт у змінній PORT.`,
+      );
+    } else {
+      console.error('Не вдалося запустити сервер:', error);
+    }
+    process.exit(1);
+  }
+  console.log(`Сервер: http://localhost:${env.port} (режим ${env.nodeEnv})`);
 });
 
-// Будь-який інший шлях /api — помилка 404 у форматі JSON
-app.use('/api', (req, res) => {
-  res.status(404).json({
-    error: { status: 404, code: 'NOT_FOUND', message: 'Ресурс не знайдено' },
-  });
-});
-
-// Зібраний клієнт віддається самим сервером; невідомі адреси ведуть на index.html
-const clientDist = fileURLToPath(new URL('../../client/dist', import.meta.url));
-if (existsSync(clientDist)) {
-  app.use(express.static(clientDist));
-  app.get('/{*splat}', (req, res) => {
-    res.sendFile(path.join(clientDist, 'index.html'));
+// Зупинка (Ctrl+C або сигнал від хостингу): сервер перестає приймати нові з’єднання,
+// дочікується поточних запитів і закриває базу даних
+function shutdown(signal) {
+  console.log(`${signal}: зупинка сервера`);
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
   });
 }
 
-app.listen(env.port, (error) => {
-  if (error) throw error;
-  console.log(`Сервер: http://localhost:${env.port} (режим ${env.nodeEnv})`);
-});
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
