@@ -1,0 +1,64 @@
+/* Друк рецепта чи списку покупок: лише вміст сторінки, чорним по білому.
+   Правила поза шарами Tailwind, тому вони сильніші за класи-утиліти. */
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+
+  *,
+  ::before,
+  ::after {
+    background: transparent !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  /* Шапка, навігація, підвал, кнопки, сповіщення й усе, позначене «лише для екрана» */
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .screen-only,
+  [data-toast-region],
+  nav,
+  button,
+  dialog {
+    display: none !important;
+  }
+
+  a {
+    text-decoration: none !important;
+  }
+
+  img {
+    max-width: 100% !important;
+    max-height: 9cm;
+    object-fit: cover;
+  }
+
+  /* Пункти списків, фото й рядки таблиць не розриваються між сторінками */
+  li,
+  figure,
+  img,
+  tr,
+  blockquote {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+}
