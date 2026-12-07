@@ -86,9 +86,19 @@ describe('recipeInputSchema', () => {
       quantity: 500,
       unit: 'g',
     });
+    // Фото демонстраційних рецептів лежать у /uploads/seed/; інші підпапки й «..» не проходять
     expect(
-      issues(recipeInputSchema, { ...recipe, imageUrl: '/uploads/%2e%2e/%2e%2e/server/.env' }),
-    ).toEqual([['imageUrl', 'Вкажіть посилання http(s) або шлях до завантаженого зображення']]);
+      issues(recipeInputSchema, { ...recipe, imageUrl: '/uploads/seed/borshch-ukrainskyi.jpg' }),
+    ).toEqual([]);
+    for (const imageUrl of [
+      '/uploads/%2e%2e/%2e%2e/server/.env',
+      '/uploads/seed/../x',
+      '/uploads/other/x.jpg',
+    ]) {
+      expect(issues(recipeInputSchema, { ...recipe, imageUrl })).toEqual([
+        ['imageUrl', 'Вкажіть посилання http(s) або шлях до завантаженого зображення'],
+      ]);
+    }
   });
 });
 

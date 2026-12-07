@@ -6,6 +6,15 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
+import {
+  aggregateShoppingList,
+  average,
+  DIFFICULTY,
+  PRODUCT_GROUP_CODES,
+  ROLES,
+  UNIT_CODES,
+  UNIT_KINDS,
+} from '@cookbook/shared';
 import { env } from '../src/config/env.js';
 import { prisma } from '../src/models/prisma.js';
 
@@ -14,41 +23,12 @@ const dataDir = fileURLToPath(new URL('./seed-data/', import.meta.url));
 const uploadDir = env.uploadDir ?? path.resolve(serverDir, process.env.UPLOAD_DIR ?? 'uploads');
 const seedImageDir = path.join(uploadDir, 'seed');
 
-// Коди одиниць і груп продуктів, ті самі, що в застосунку.
-// base – базова одиниця для списку покупок, factor – скільки базових одиниць в одній
-const UNITS = {
-  g: { base: 'g', factor: 1 },
-  kg: { base: 'g', factor: 1000 },
-  pinch: { base: 'g', factor: 0.5 },
-  ml: { base: 'ml', factor: 1 },
-  l: { base: 'ml', factor: 1000 },
-  tsp: { base: 'ml', factor: 5 },
-  tbsp: { base: 'ml', factor: 15 },
-  cup: { base: 'ml', factor: 250 },
-  pcs: { base: 'pcs', factor: 1 },
-  to_taste: { base: null, factor: null },
-};
-const PRODUCT_GROUPS = [
-  'vegetables',
-  'fruits',
-  'meat',
-  'fish',
-  'dairy_eggs',
-  'grains_flour',
-  'pasta',
-  'bread',
-  'grocery',
-  'oils_fats',
-  'spices',
-  'sauces',
-  'nuts_seeds',
-  'drinks',
-  'other',
-];
-const UNIT_KINDS = ['MASS', 'VOLUME', 'PIECE'];
-const DIFFICULTIES = ['EASY', 'MEDIUM', 'HARD'];
+// Допустимі коди беруться з @cookbook/shared, тож дані перевіряються за тими самими довідниками,
+// що й у застосунку
+const UNIT_KIND_CODES = Object.values(UNIT_KINDS);
+const DIFFICULTY_CODES = Object.values(DIFFICULTY);
+const ROLE_CODES = Object.values(ROLES);
 const SEED_STATUSES = ['PUBLISHED', 'PENDING'];
-const ROLES = ['USER', 'ADMIN'];
 const DEFAULT_AUTHOR = 'admin@example.com';
 const BCRYPT_COST = 10;
 
@@ -163,8 +143,10 @@ function validateIngredients(ingredients) {
     if (!isText(item.name)) report(where, 'немає назви');
     else if (names.has(item.name)) report(where, 'назва повторюється');
     names.add(item.name);
-    if (!PRODUCT_GROUPS.includes(item.group)) report(where, `невідома група «${item.group}»`);
-    if (!UNIT_KINDS.includes(item.unitKind)) report(where, `невідомий unitKind «${item.unitKind}»`);
+    if (!PRODUCT_GROUP_CODES.includes(item.group)) report(where, `невідома група «${item.group}»`);
+    if (!UNIT_KIND_CODES.includes(item.unitKind)) {
+      report(where, `невідомий unitKind «${item.unitKind}»`);
+    }
     for (const field of ['kcal', 'protein', 'fat', 'carbs']) {
       if (!(typeof item[field] === 'number' && item[field] >= 0)) {
         report(where, `${field} має бути числом ≥ 0`);
@@ -190,7 +172,7 @@ function validateUsers(users) {
     } else if (emails.has(user.email)) report(where, 'email повторюється');
     emails.add(user.email);
     if (!isText(user.name)) report(where, 'немає імені');
-    if (!ROLES.includes(user.role)) report(where, `невідома роль «${user.role}»`);
+    if (!ROLE_CODES.includes(user.role)) report(where, `невідома роль «${user.role}»`);
     // Те саме правило, що й під час реєстрації: щонайменше 8 символів, літера й цифра
     const password = user.password;
     const isStrong =
@@ -219,7 +201,7 @@ function validateRecipeLines(recipe, where, refs) {
   recipe.ingredients.forEach((line, i) => {
     const at = [...where, `інгредієнт ${i + 1} «${line.name}»`];
     if (!refs.ingredientNames.has(line.name)) report(at, 'немає в довіднику інгредієнтів');
-    if (!Object.hasOwn(UNITS, line.unit)) {
+    if (!UNIT_CODES.includes(line.unit)) {
       report(at, `невідома одиниця «${line.unit}»`);
     } else if (line.unit === 'to_taste') {
       if (line.quantity !== null) report(at, 'для «за смаком» кількість має бути null');
@@ -254,7 +236,7 @@ function validateRecipes(recipes, refs) {
     if (!SEED_STATUSES.includes(statusOf(recipe))) {
       report(where, `статус «${recipe.status}» не підходить (PUBLISHED або PENDING)`);
     }
-    if (!DIFFICULTIES.includes(recipe.difficulty)) {
+    if (!DIFFICULTY_CODES.includes(recipe.difficulty)) {
       report(where, `невідома складність «${recipe.difficulty}»`);
     }
     if (!isInt(recipe.servings, 1, 50)) report(where, 'servings має бути цілим числом 1–50');
@@ -385,87 +367,32 @@ function activityDate(recipeDate, k, hours) {
 
 // ---------- Список покупок ----------
 
-// Округлення з кроком, що залежить від одиниці; додатна кількість ніколи не округлюється до нуля
-function roundForUnit(quantity, unit) {
-  let step;
-  if (unit === 'kg' || unit === 'l') step = 0.05;
-  else if (unit === 'pcs') step = quantity < 3 ? 0.5 : 1;
-  else if (quantity < 10) step = 1;
-  else if (quantity < 100) step = 5;
-  else step = 10;
-  const rounded = Math.max(Math.round(quantity / step) * step, step);
-  return Number(rounded.toFixed(2));
-}
-
-// Округлює, а 1000 г і більше показує в кілограмах, 1000 мл і більше – у літрах
-function normalizeAndRound(quantity, unit) {
-  const rounded = roundForUnit(quantity, unit);
-  if (unit === 'g' && rounded >= 1000) {
-    return { quantity: roundForUnit(rounded / 1000, 'kg'), unit: 'kg' };
-  }
-  if (unit === 'ml' && rounded >= 1000) {
-    return { quantity: roundForUnit(rounded / 1000, 'l'), unit: 'l' };
-  }
-  return { quantity: rounded, unit };
-}
-
-// Якщо інгредієнт є і в грамах, і в мілілітрах чи штуках, переводимо в грами все, що можна:
-// мілілітри через густину, штуки через вагу однієї штуки. Решта лишається окремими пунктами.
-function foldIntoGrams(total, ingredient) {
-  if (total.g === null) return;
-  if (total.ml !== null && ingredient.densityGPerMl) {
-    total.g += total.ml * ingredient.densityGPerMl;
-    total.ml = null;
-  }
-  if (total.pcs !== null && ingredient.gramsPerPiece) {
-    total.g += total.pcs * ingredient.gramsPerPiece;
-    total.pcs = null;
-  }
-}
-
-// Пункти списку з рецептів [{ recipe, servings }]: кількості масштабуються на потрібні порції,
-// сумуються в базових одиницях для кожного інгредієнта й сортуються за групами продуктів і назвою
+// Пункти списку з рецептів [{ recipe, servings }] складає aggregateShoppingList з @cookbook/shared —
+// та сама функція, що й під час створення списку в застосунку, тож демонстраційний список
+// нічим не відрізняється від створеного користувачем. Рядки рецепта доповнюються даними продукту
+// з довідника: густина й маса штуки потрібні, щоб скласти об’єм і штуки з грамами.
 function buildShoppingItems(selection, ingredientsByName) {
-  const totals = new Map();
-  for (const { recipe, servings } of selection) {
-    const scale = servings / recipe.servings;
-    for (const line of recipe.ingredients) {
-      if (!totals.has(line.name))
-        totals.set(line.name, { g: null, ml: null, pcs: null, toTaste: false });
-      const total = totals.get(line.name);
-      if (line.unit === 'to_taste') {
-        total.toTaste = true;
-        continue;
-      }
-      const { base, factor } = UNITS[line.unit];
-      total[base] = (total[base] ?? 0) + line.quantity * scale * factor;
-    }
-  }
-
-  const items = [];
-  for (const [name, total] of totals) {
-    const ingredient = ingredientsByName.get(name);
-    foldIntoGrams(total, ingredient);
-    for (const base of ['g', 'ml', 'pcs']) {
-      if (total[base] !== null) items.push({ ingredient, ...normalizeAndRound(total[base], base) });
-    }
-    // «За смаком» потрапляє в список лише тоді, коли кількості для інгредієнта немає ніде
-    const hasQuantity = total.g !== null || total.ml !== null || total.pcs !== null;
-    if (total.toTaste && !hasQuantity) items.push({ ingredient, quantity: null, unit: 'to_taste' });
-  }
-
-  const collator = new Intl.Collator('uk');
-  const groupIndex = (item) => PRODUCT_GROUPS.indexOf(item.ingredient.group);
-  items.sort(
-    (a, b) =>
-      groupIndex(a) - groupIndex(b) || collator.compare(a.ingredient.name, b.ingredient.name),
-  );
-  return items.map((item, i) => ({
-    ingredientId: item.ingredient.id,
-    name: item.ingredient.name,
-    group: item.ingredient.group,
-    quantity: item.quantity,
-    unit: item.unit,
+  const entries = selection.map(({ recipe, servings }) => ({
+    servings,
+    recipe: {
+      servings: recipe.servings,
+      ingredients: recipe.ingredients.map((line) => {
+        const ingredient = ingredientsByName.get(line.name);
+        return {
+          ingredientId: ingredient.id,
+          name: ingredient.name,
+          group: ingredient.group,
+          unitKind: ingredient.unitKind,
+          densityGPerMl: ingredient.densityGPerMl,
+          gramsPerPiece: ingredient.gramsPerPiece,
+          quantity: line.quantity,
+          unit: line.unit,
+        };
+      }),
+    },
+  }));
+  return aggregateShoppingList(entries).map((item, i) => ({
+    ...item,
     checked: false,
     position: i + 1,
   }));
@@ -602,22 +529,18 @@ async function insertRatings(tx, ratings, ids) {
   });
   await tx.rating.createMany({ data: rows });
 
-  // Середня оцінка й кількість оцінок рахуються з щойно доданих рядків Rating
-  const stats = await tx.rating.groupBy({
-    by: ['recipeId'],
-    _avg: { value: true },
-    _count: { _all: true },
-  });
-  const createdAtById = new Map([...ids.recipes.values()].map((row) => [row.id, row.createdAt]));
-  for (const row of stats) {
+  // Середню оцінку рахує average з @cookbook/shared, як і застосунок: до двох знаків після коми
+  const valuesBySlug = new Map();
+  for (const rating of ratings) {
+    if (!valuesBySlug.has(rating.recipe)) valuesBySlug.set(rating.recipe, []);
+    valuesBySlug.get(rating.recipe).push(rating.value);
+  }
+  for (const [slug, values] of valuesBySlug) {
+    const recipe = ids.recipes.get(slug);
     await tx.recipe.update({
-      where: { id: row.recipeId },
+      where: { id: recipe.id },
       // updatedAt лишається датою публікації, оновлення оцінок його не змінює
-      data: {
-        ratingAvg: row._avg.value,
-        ratingCount: row._count._all,
-        updatedAt: createdAtById.get(row.recipeId),
-      },
+      data: { ratingAvg: average(values), ratingCount: values.length, updatedAt: recipe.createdAt },
     });
   }
   return rows.length;

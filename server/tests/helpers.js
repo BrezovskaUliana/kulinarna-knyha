@@ -56,8 +56,14 @@ export async function createUser({
   return { ...user, password };
 }
 
-// Клієнт запитів, який вже «увійшов» як user: токен у cookie надсилається з кожним запитом,
-// навіть після виходу, тож вихід перевіряють після справжнього входу, а не з цим клієнтом
-export function authAgent(user) {
+/**
+ * Клієнт запитів (supertest agent), який уже «увійшов» як user: з кожним запитом надсилає
+ * cookie `token` з підписаним токеном входу.
+ * Cookie задано вручну, тож вихід його не прибирає: вихід перевіряють після справжнього входу,
+ * а не з цим клієнтом.
+ * @param {{ id: number, role: string }} user користувач з бази, наприклад результат createUser
+ * @returns {import('supertest').Agent}
+ */
+export function signedInAs(user) {
   return request.agent(createTestApp()).set('Cookie', `${AUTH_COOKIE}=${signToken(user)}`);
 }
