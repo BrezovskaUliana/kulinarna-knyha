@@ -1,0 +1,68 @@
+[
+  {
+    "email": "admin@example.com",
+    "name": "Адміністратор",
+    "role": "ADMIN",
+    "password": "Admin2026"
+  },
+  {
+    "email": "olena.koval@example.com",
+    "name": "Олена Коваль",
+    "role": "USER",
+    "password": "Olena2026"
+  },
+  {
+    "email": "maksym.bondar@example.com",
+    "name": "Максим Бондар",
+    "role": "USER",
+    "password": "Maksym2026"
+  },
+  {
+    "email": "iryna.melnyk@example.com",
+    "name": "Ірина Мельник",
+    "role": "USER",
+    "password": "Demo2026"
+  },
+  {
+    "email": "andrii.tkachenko@example.com",
+    "name": "Андрій Ткаченко",
+    "role": "USER",
+    "password": "Demo2026"
+  },
+  {
+    "email": "nataliia.shevchuk@example.com",
+    "name": "Наталія Шевчук",
+    "role": "USER",
+    "password": "Demo2026"
+  },
+  {
+    "email": "bohdan.kravchuk@example.com",
+    "name": "Богдан Кравчук",
+    "role": "USER",
+    "password": "Demo2026"
+  },
+  {
+    "email": "oksana.lysenko@example.com",
+    "name": "Оксана Лисенко",
+    "role": "USER",
+    "password": "Demo2026"
+  },
+  {
+    "email": "taras.savchuk@example.com",
+    "name": "Тарас Савчук",
+    "role": "USER",
+    "password": "Demo2026"
+  },
+  {
+    "email": "yuliia.hnatiuk@example.com",
+    "name": "Юлія Гнатюк",
+    "role": "USER",
+    "password": "Demo2026"
+  },
+  {
+    "email": "dmytro.oliinyk@example.com",
+    "name": "Дмитро Олійник",
+    "role": "USER",
+    "password": "Demo2026"
+  }
+]

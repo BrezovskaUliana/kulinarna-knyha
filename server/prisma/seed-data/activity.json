@@ -1,0 +1,1079 @@
+{
+  "favorites": [
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "borshch-ukrainskyi"
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "syrnyky"
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "varenyky-z-kartopleiu"
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "medovyk"
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "olivie"
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "sharlotka-z-yablukamy"
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "deruny"
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "pasta-karbonara"
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "pampushky-z-chasnykom"
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "skumbriia-zapechena-z-lymonom"
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "mlyntsi"
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "rybni-kotlety-z-kheka"
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "borshch-ukrainskyi"
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "banosh-z-brynzoiu"
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "kuriachyi-sup-z-lokshynoiu"
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "zelenyi-borshch-zi-shchavlem"
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "syrna-zapikanka"
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "tiramisu"
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "bruskety-z-pomidoramy"
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "pitsa-marharyta"
+    }
+  ],
+  "ratings": [
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "syrnyky",
+      "value": 5,
+      "comment": "Сир протерла через сито, як радять, і сирники вийшли ніжні, без жодної грудочки."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "syrnyky",
+      "value": 5,
+      "comment": "Борошна поклала рівно стільки, скільки в рецепті, і жоден сирник не розвалився на сковороді."
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "syrnyky",
+      "value": 4,
+      "comment": "Смачно, але мій сир був вологий, довелося додати ще дві ложки борошна."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "syrnyky",
+      "value": 4
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "syrnyky",
+      "value": 4,
+      "comment": "Досмажував під кришкою, як радять, і всередині все пропеклося."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "syrnyky",
+      "value": 5,
+      "comment": "Додала жменю родзинок, і діти з’їли все ще до того, як я поставила на стіл сметану."
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "syrnyky",
+      "value": 4
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "syrnyky",
+      "value": 4
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "omlet-z-ovochamy",
+      "value": 4,
+      "comment": "Простий і швидкий сніданок. Перець нарізав надто тонко, і він трохи загубився серед яєць."
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "omlet-z-ovochamy",
+      "value": 5,
+      "comment": "Готувала під кришкою на слабкому вогні, омлет вийшов пишним і не підгорів знизу."
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "omlet-z-ovochamy",
+      "value": 3,
+      "comment": "Вийшло трохи водянисто через помідори. Наступного разу виберу щільніший помідор і приберу насіння."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "omlet-z-ovochamy",
+      "value": 4
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "vivsiana-kasha-z-yablukom",
+      "value": 4,
+      "comment": "Варила тільки на молоці, без води, і каша вийшла густішою. Мед додаю вже в тарілку."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "vivsiana-kasha-z-yablukom",
+      "value": 5
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "vivsiana-kasha-z-yablukom",
+      "value": 4,
+      "comment": "Яблуко краще нарізати дрібними кубиками, тоді воно встигає розм’якнути."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "mlyntsi",
+      "value": 5,
+      "comment": "Перший млинець уперше в житті не вийшов грудкою. Сковороду добре розігрів і змастив олією."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "mlyntsi",
+      "value": 5,
+      "comment": "Тонкі й еластичні, загортала в них сир з родзинками."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "mlyntsi",
+      "value": 4,
+      "comment": "Для моєї сковороди в тісті забагато олії, наступного разу покладу дві ложки."
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "mlyntsi",
+      "value": 4
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "mlyntsi",
+      "value": 4,
+      "comment": "На чавунній сковороді виходять рум’яніші, ніж на антипригарній."
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "mlyntsi",
+      "value": 4
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "mlyntsi",
+      "value": 4
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "shakshuka",
+      "value": 5,
+      "comment": "Помідори тушкував хвилин п’ятнадцять, соус загус, і яйця добре трималися у своїх лунках."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "shakshuka",
+      "value": 4,
+      "comment": "Смачно, але кмину поклала менше, бо в нас його не всі люблять."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "shakshuka",
+      "value": 4
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "shakshuka",
+      "value": 5,
+      "comment": "Подавала прямо в сковороді зі свіжим хлібом, і всі вимочували соус до краплі."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "shakshuka",
+      "value": 3,
+      "comment": "Жовтки в мене перестояли й стали твердими. Знімайте з вогню, щойно білок схопиться."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "borshch-ukrainskyi",
+      "value": 5,
+      "comment": "Зварила на неділю на всю родину. Буряк з оцтом зберіг колір, борщ вийшов яскраво-червоний."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "borshch-ukrainskyi",
+      "value": 5,
+      "comment": "Сало з часником наприкінці дає той смак, який я пам’ятаю з дитинства."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "borshch-ukrainskyi",
+      "value": 5
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "borshch-ukrainskyi",
+      "value": 4,
+      "comment": "Рецепт добрий, але десять порцій для нас забагато, тож наступного разу зменшу кількість удвічі."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "borshch-ukrainskyi",
+      "value": 5,
+      "comment": "Дала борщу настоятися годину під кришкою, а на другий день він ще смачніший."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "borshch-ukrainskyi",
+      "value": 5
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "borshch-ukrainskyi",
+      "value": 4,
+      "comment": "Капусти поклала трохи менше, бо люблю, коли борщ не надто густий."
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "borshch-ukrainskyi",
+      "value": 5,
+      "comment": "Варив на свинячих реберцях замість м’якоті, бульйон вийшов насиченіший."
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "borshch-ukrainskyi",
+      "value": 5
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "zelenyi-borshch-zi-shchavlem",
+      "value": 5,
+      "comment": "Щавель, яйця й сметана, нічого зайвого. Варитиму, поки на городі є щавель."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "zelenyi-borshch-zi-shchavlem",
+      "value": 4,
+      "comment": "Щавель додав в останні хвилини, як написано, і кислинка збереглася."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "zelenyi-borshch-zi-shchavlem",
+      "value": 5
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "zelenyi-borshch-zi-shchavlem",
+      "value": 4
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "zelenyi-borshch-zi-shchavlem",
+      "value": 3,
+      "comment": "Мій щавель був дуже кислий, і борщ вийшов різкуватим. Варто скуштувати листок і покласти менше."
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "kuriachyi-sup-z-lokshynoiu",
+      "value": 5,
+      "comment": "Стегна дають набагато смачніший бульйон, ніж філе. Локшину варив окремо, щоб суп не каламутнів."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "kuriachyi-sup-z-lokshynoiu",
+      "value": 4
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "kuriachyi-sup-z-lokshynoiu",
+      "value": 4,
+      "comment": "Добрий суп на щодень, я ще додав стебло селери для аромату."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "kuriachyi-sup-z-lokshynoiu",
+      "value": 5,
+      "comment": "Варю, коли хтось у родині застудився: легкий і водночас ситний."
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "hrybna-yushka",
+      "value": 5,
+      "comment": "Білі сушені гриби роблять усю справу, аромат стоїть на всю кухню."
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "hrybna-yushka",
+      "value": 4
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "hrybna-yushka",
+      "value": 5,
+      "comment": "Печериці обсмажив до рум’янцю, як радять, тоді смак глибший."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "hrybna-yushka",
+      "value": 4,
+      "comment": "Як на мене, трохи загуста, наступного разу поклала б половину борошна."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "varenyky-z-kartopleiu",
+      "value": 5,
+      "comment": "Тісто легко розкачується й не рветься, ліпили з донькою цілий вечір."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "varenyky-z-kartopleiu",
+      "value": 5,
+      "comment": "Засмажки з цибулі не шкодуйте, саме вона робить вареники смачними."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "varenyky-z-kartopleiu",
+      "value": 4,
+      "comment": "Начинка лишилася, тож наступного разу візьму менше картоплі або зроблю більше тіста."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "varenyky-z-kartopleiu",
+      "value": 4
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "varenyky-z-kartopleiu",
+      "value": 4
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "varenyky-z-kartopleiu",
+      "value": 4,
+      "comment": "Частину заморозив на дошці, а тоді пересипав у пакет, і вареники не злиплися."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "varenyky-z-kartopleiu",
+      "value": 5,
+      "comment": "Додала до картоплі трохи кропу, вийшло ще смачніше."
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "holubtsi",
+      "value": 5,
+      "comment": "Листки зняла з качана без жодного розриву, і голубці добре тримали форму."
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "holubtsi",
+      "value": 4,
+      "comment": "Довго, але воно того варте. Тушкував на пів години довше, бо люблю зовсім м’яку капусту."
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "holubtsi",
+      "value": 3,
+      "comment": "Рис у кількох голубцях лишився твердуватим, тож наступного разу тушкуватиму довше."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "holubtsi",
+      "value": 4
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "holubtsi",
+      "value": 5
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "deruny",
+      "value": 5,
+      "comment": "Картоплю тер на дрібній тертці й одразу віджимав, деруни не потемніли."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "deruny",
+      "value": 5,
+      "comment": "Хрусткі зовні й м’які всередині, зі сметаною найкраще."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "deruny",
+      "value": 4
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "deruny",
+      "value": 4
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "deruny",
+      "value": 5,
+      "comment": "Цибулю терла разом із картоплею, і маса зовсім не темніла."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "deruny",
+      "value": 4,
+      "comment": "Олії вбирають чимало, тому викладаю готові деруни на паперовий рушник."
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "deruny",
+      "value": 4
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "deruny",
+      "value": 4,
+      "comment": "Смачно, але для мене солонувато, наступного разу покладу пів чайної ложки солі."
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "kotlety-po-kyivsky",
+      "value": 5,
+      "comment": "Масло з кропом добре заморозив, і жодна котлета не потекла під час смаження."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "kotlety-po-kyivsky",
+      "value": 4,
+      "comment": "Відбивати філе треба обережно: в одному місці я його порвала, і трохи масла витекло."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "kotlety-po-kyivsky",
+      "value": 4
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "kotlety-po-kyivsky",
+      "value": 4
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "kotlety-po-kyivsky",
+      "value": 3,
+      "comment": "Олія в мене перегрілася, і панірування потемніло раніше, ніж м’ясо прогрілося. Без термометра тут складно."
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "banosh-z-brynzoiu",
+      "value": 5,
+      "comment": "Справжній закарпатський смак. Помішував дерев’яною ложкою весь час, і банош не пригорів."
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "pasta-karbonara",
+      "value": 5,
+      "comment": "Без вершків, тільки яйця й пармезан, а соус вийшов кремовий. Головне зняти сковороду з вогню, перш ніж вливати яйця."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "pasta-karbonara",
+      "value": 4,
+      "comment": "Замість бекону взяла гуанчале з ринку, вийшло ще смачніше."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "pasta-karbonara",
+      "value": 5
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "pasta-karbonara",
+      "value": 3,
+      "comment": "Яйця в мене схопилися грудочками, бо сковорода була надто гаряча. Наступного разу зніму її з вогню на хвилину раніше."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "pasta-karbonara",
+      "value": 4
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "pasta-karbonara",
+      "value": 4,
+      "comment": "Води з-під пасти знадобилося більше, ніж я думав, щоб соус став кремовим."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "skumbriia-zapechena-z-lymonom",
+      "value": 5,
+      "comment": "Запікав на решітці над деком, шкірка вийшла хрустка, а м’ясо соковите."
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "skumbriia-zapechena-z-lymonom",
+      "value": 4
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "skumbriia-zapechena-z-lymonom",
+      "value": 5,
+      "comment": "Брала заморожену скумбрію й розморожувала в холодильнику всю ніч, вийшло не гірше, ніж зі свіжою."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "rybni-kotlety-z-kheka",
+      "value": 4,
+      "comment": "Хек сам по собі сухуватий, але батон у молоці рятує, котлети ніжні."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "rybni-kotlety-z-kheka",
+      "value": 5
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "rybni-kotlety-z-kheka",
+      "value": 5,
+      "comment": "Діти рибу не їдять, а ці котлети з’їли й попросили ще."
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "rybni-kotlety-z-kheka",
+      "value": 3,
+      "comment": "Фарш вийшов рідкуватим, довелося додати сухарів. Мабуть, розморожене філе треба краще віджимати."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "losos-zapechenyi-z-brokoli",
+      "value": 5,
+      "comment": "Лосось і броколі печуться на одному деку, тож посуду після вечері майже немає."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "olivie",
+      "value": 5,
+      "comment": "Готувала на день народження чоловіка, нарізала все однаковими кубиками, і салат виглядав дуже охайно."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "olivie",
+      "value": 4,
+      "comment": "Класика. Ковбасу замінив відвареною куркою, вийшло легше."
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "olivie",
+      "value": 4
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "olivie",
+      "value": 5,
+      "comment": "Порада заправляти перед подачею дуже слушна, залишки наступного дня не потекли."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "olivie",
+      "value": 4
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "olivie",
+      "value": 4
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "olivie",
+      "value": 4,
+      "comment": "Огірки віджимайте обов’язково, інакше салат пускає сік."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "vinehret",
+      "value": 5,
+      "comment": "Перемішала буряк з олією окремо, як написано, і решта овочів не порожевіла."
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "vinehret",
+      "value": 4
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "vinehret",
+      "value": 4,
+      "comment": "Квашену капусту трохи промила, бо вона була дуже кисла."
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "vinehret",
+      "value": 3,
+      "comment": "Картопля в мене розварилася, і вінегрет вийшов схожим на кашу. Варити треба до м’якості, і ні хвилини довше."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "salat-tsezar-z-kurkoiu",
+      "value": 5,
+      "comment": "Грінки підсушив у духовці з часниковою олією, хрустять навіть у заправці."
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "salat-tsezar-z-kurkoiu",
+      "value": 4
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "salat-tsezar-z-kurkoiu",
+      "value": 4,
+      "comment": "Соус на майонезі простіший за класичний, але для домашнього салату цілком підходить."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "salat-tsezar-z-kurkoiu",
+      "value": 5,
+      "comment": "Курку замаринувала на годину в лимонному соку з олією, і вона вийшла дуже соковита."
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "salat-tsezar-z-kurkoiu",
+      "value": 4
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "salat-tsezar-z-kurkoiu",
+      "value": 4
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "hretskyi-salat",
+      "value": 5,
+      "comment": "Фету не кришив, а поклав зверху цілим шматком, як подають у Греції."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "hretskyi-salat",
+      "value": 4
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "hretskyi-salat",
+      "value": 5,
+      "comment": "Беріть стиглі помідори й справжню фету, від цього залежить усе."
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "hretskyi-salat",
+      "value": 4,
+      "comment": "Цибулю спершу залив холодною водою на п’ять хвилин, і гіркота зникла."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "oseledets-pid-shuboiu",
+      "value": 5,
+      "comment": "Збирала шарами в кільці для торта, на святковому столі виглядало дуже гарно."
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "oseledets-pid-shuboiu",
+      "value": 4
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "oseledets-pid-shuboiu",
+      "value": 5,
+      "comment": "Дала салату постояти в холодильнику всю ніч, і шари добре просочилися."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "oseledets-pid-shuboiu",
+      "value": 4,
+      "comment": "Оселедця купив цілого й сам розібрав на філе, так смачніше, ніж із готовим філе в олії."
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "oseledets-pid-shuboiu",
+      "value": 3,
+      "comment": "Для мене забагато майонезу, наступного разу змащуватиму шари тонше."
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "khumus",
+      "value": 4,
+      "comment": "Очистила нут від шкірок, і хумус вийшов зовсім гладенький, хоча на це пішло пів години."
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "bruskety-z-pomidoramy",
+      "value": 5,
+      "comment": "Натер гарячі скибочки часником, як радять, і вийшло дуже ароматно."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "bruskety-z-pomidoramy",
+      "value": 4
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "bruskety-z-pomidoramy",
+      "value": 5,
+      "comment": "Готую влітку, коли помідори справжні, і на дачі брускети розлітаються за кілька хвилин."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "pyrizhky-z-kapustoiu",
+      "value": 5,
+      "comment": "Тісто дуже слухняне, підійшло за годину. Пиріжки м’які навіть наступного дня."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "pyrizhky-z-kapustoiu",
+      "value": 4,
+      "comment": "Начинку тушкував довше, ніж написано, бо капуста була жорстка."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "pyrizhky-z-kapustoiu",
+      "value": 5
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "pyrizhky-z-kapustoiu",
+      "value": 5
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "pyrizhky-z-kapustoiu",
+      "value": 3,
+      "comment": "Для мене тісто вийшло солонуватим, наступного разу покладу в нього менше солі."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "pampushky-z-chasnykom",
+      "value": 5,
+      "comment": "Пампушки до борщу, класика. Часникову заправку з кропом зробив трохи гострішою."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "pampushky-z-chasnykom",
+      "value": 4
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "pampushky-z-chasnykom",
+      "value": 4,
+      "comment": "Тісто липке, але так і має бути. Руки змащувала олією, і формувати стало легко."
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "pampushky-z-chasnykom",
+      "value": 4
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "pampushky-z-chasnykom",
+      "value": 5,
+      "comment": "Пекла в круглій формі впритул одна до одної, вийшли високі й пухкі."
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "pampushky-z-chasnykom",
+      "value": 4
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "sharlotka-z-yablukamy",
+      "value": 5,
+      "comment": "Найпростіший пиріг, який я знаю. Яблука брала кислі, і з солодким тістом це саме те."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "sharlotka-z-yablukamy",
+      "value": 4
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "sharlotka-z-yablukamy",
+      "value": 4,
+      "comment": "Шарлотка трохи осіла, бо я зарано відчинив духовку. Сам винен, смак чудовий."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "sharlotka-z-yablukamy",
+      "value": 5,
+      "comment": "Перемішала яблука з корицею, як радять, і запах стояв на весь під’їзд."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "sharlotka-z-yablukamy",
+      "value": 4
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "sharlotka-z-yablukamy",
+      "value": 4
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "sharlotka-z-yablukamy",
+      "value": 4,
+      "comment": "Для мене трохи солодко, наступного разу покладу на третину менше цукру."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "pitsa-marharyta",
+      "value": 5,
+      "comment": "Тісто тонке й хрустке, а соус з томатів у власному соку смачніший за покупний."
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "pitsa-marharyta",
+      "value": 4,
+      "comment": "Розігрів деко разом з духовкою, і низ піци пропікся, як у піцерії."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "pitsa-marharyta",
+      "value": 4
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "pitsa-marharyta",
+      "value": 4
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "pitsa-marharyta",
+      "value": 3,
+      "comment": "Моцарела пустила багато води, і в центрі піца розмокла. Сир треба добре обсушити, перш ніж класти."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "syrna-zapikanka",
+      "value": 5,
+      "comment": "Ніжна, як суфле. Родзинки заздалегідь замочила, і вони стали м’якими."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "syrna-zapikanka",
+      "value": 4,
+      "comment": "Зверху трохи підгоріла, тож на останні хвилини накрила форму фольгою."
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "syrna-zapikanka",
+      "value": 5
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "syrna-zapikanka",
+      "value": 4
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "medovyk",
+      "value": 5,
+      "comment": "Коржі розкачувала по одному, поки тісто тепле, так значно легше. На другий день торт просочився і став дуже ніжним."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "medovyk",
+      "value": 5,
+      "comment": "Довго, але результат того вартий. Обрізки коржів подрібнив на посипку."
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "medovyk",
+      "value": 5
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "medovyk",
+      "value": 4,
+      "comment": "Сметанний крем трохи рідкуватий, наступного разу візьму жирнішу сметану."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "medovyk",
+      "value": 5
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "medovyk",
+      "value": 5,
+      "comment": "Пекла на день народження мами, і всі гості просили рецепт."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "medovyk",
+      "value": 4
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "medovyk",
+      "value": 5
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "verhuny",
+      "value": 4,
+      "comment": "Тісто розкачував дуже тонко, і вергуни вийшли хрусткі й повітряні."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "verhuny",
+      "value": 5
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "verhuny",
+      "value": 2,
+      "comment": "Олія була недостатньо гаряча, і вергуни набрали багато жиру. Температуру краще перевірити шматочком тіста."
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "tiramisu",
+      "value": 5,
+      "comment": "Савоярді вмочувала в каву лише на секунду, і десерт не розмок."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "tiramisu",
+      "value": 4,
+      "comment": "Смачно, але мені бракувало алкоголю, тож додав у каву трохи коньяку."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "tiramisu",
+      "value": 4
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "tiramisu",
+      "value": 5,
+      "comment": "Найкраще залишити на ніч у холодильнику, тоді тірамісу ріжеться рівними шматками."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "tiramisu",
+      "value": 4
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "tiramisu",
+      "value": 3,
+      "comment": "Крем вийшов рідким і розтікся, мабуть, я задовго збивав маскарпоне. Тут справді треба коротко й на малій швидкості."
+    },
+    {
+      "user": "olena.koval@example.com",
+      "recipe": "uzvar",
+      "value": 5,
+      "comment": "Сушені груші дають найбільше аромату, тому кладу їх трохи більше."
+    },
+    {
+      "user": "andrii.tkachenko@example.com",
+      "recipe": "uzvar",
+      "value": 4
+    },
+    {
+      "user": "iryna.melnyk@example.com",
+      "recipe": "uzvar",
+      "value": 5,
+      "comment": "Дала узвару настоятися всю ніч, і він став насиченим, як у бабусі."
+    },
+    {
+      "user": "taras.savchuk@example.com",
+      "recipe": "lymonad-z-miatoiu",
+      "value": 4,
+      "comment": "Освіжає в спеку, але для мене кислуватий, тож додав ще ложку цукру."
+    },
+    {
+      "user": "nataliia.shevchuk@example.com",
+      "recipe": "lymonad-z-miatoiu",
+      "value": 5,
+      "comment": "М’яту трохи розім’яла в сиропі, і аромат став сильнішим."
+    },
+    {
+      "user": "bohdan.kravchuk@example.com",
+      "recipe": "lymonad-z-miatoiu",
+      "value": 4
+    },
+    {
+      "user": "yuliia.hnatiuk@example.com",
+      "recipe": "lymonad-z-miatoiu",
+      "value": 3,
+      "comment": "Газована вода швидко видихається, тому змішувати краще перед самою подачею, а не заздалегідь, як зробила я."
+    },
+    {
+      "user": "oksana.lysenko@example.com",
+      "recipe": "smuzi-z-bananom-i-polunytseiu",
+      "value": 5,
+      "comment": "Банан брала заморожений, і смузі вийшло густим і холодним без льоду."
+    },
+    {
+      "user": "maksym.bondar@example.com",
+      "recipe": "smuzi-z-bananom-i-polunytseiu",
+      "value": 4
+    },
+    {
+      "user": "dmytro.oliinyk@example.com",
+      "recipe": "smuzi-z-bananom-i-polunytseiu",
+      "value": 5,
+      "comment": "Швидкий сніданок, коли немає часу. Мед можна не додавати, банан і так солодкий."
+    }
+  ],
+  "shoppingLists": [
+    {
+      "user": "olena.koval@example.com",
+      "title": "Покупки на вихідні",
+      "recipes": [
+        {
+          "recipe": "borshch-ukrainskyi",
+          "servings": 8
+        },
+        {
+          "recipe": "varenyky-z-kartopleiu",
+          "servings": 6
+        }
+      ]
+    }
+  ]
+}
