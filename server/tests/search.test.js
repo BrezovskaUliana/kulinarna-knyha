@@ -81,6 +81,23 @@ describe('recipe search and recipe page', () => {
     });
   });
 
+  it('counts the calories of lines with a known weight and names the rest on the recipe page', async () => {
+    const potato = await createIngredient({ name: 'Картопля', kcal: 80 });
+    const leaf = await createIngredient({ name: 'Лавровий лист', unitKind: 'PIECE' });
+    const ingredients = [
+      { ingredient: potato, quantity: 500, unit: 'g' },
+      { ingredient: leaf, quantity: 2, unit: 'pcs' },
+    ];
+    const recipe = await createRecipe({ author: await createUser(), ingredients });
+
+    const search = await request(app).get('/api/recipes').query({ kcalMax: 250 });
+    const page = await request(app).get(`/api/recipes/${recipe.id}`);
+
+    // 500 г картоплі по 80 ккал — 400 ккал на 2 порції; маса листка не задана, його не враховано
+    expect(search.body.items).toMatchObject([{ id: recipe.id, kcalPerServing: 200 }]);
+    expect(page.body.nutrition.unknown).toEqual(['Лавровий лист']);
+  });
+
   it('never lists a pending recipe and shows its page to the author but not to a guest', async () => {
     const author = await createUser();
     const category = await createCategory();

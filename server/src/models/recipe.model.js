@@ -1,6 +1,6 @@
 // Перетворення рядків рецептів з бази (Prisma) у формати відповідей API
 // і правила доступу до рецепта
-import { calcNutrition } from '@cookbook/shared';
+import { calcNutrition, toGrams } from '@cookbook/shared';
 
 // Що завантажувати разом із рецептом для картки у списку (RecipeSummary)
 export const recipeSummaryInclude = {
@@ -33,11 +33,15 @@ export function toRecipeLines(row) {
   }));
 }
 
-// Калорійність порції. Якщо хоч один інгредієнт не вдалося перевести в грами, то null:
-// неповна сума занижує калорійність, і рецепт хибно пройшов би фільтр «до N ккал».
+// Калорійність порції — сума за рядками, які вдалося перевести в грами. Рядок без маси
+// (наприклад, лавровий лист у штуках: листок важить менше грама) у суму не входить,
+// і сторінка рецепта називає його в nutrition.unknown. Інакше один такий рядок забирав би
+// калорійність у всього рецепта. null — лише коли не вдалося перевести жоден рядок.
 function kcalPerServing(row) {
-  const { perServing, unknown } = calcNutrition(toRecipeLines(row), row.servings);
-  return unknown.length > 0 ? null : perServing.kcal;
+  const lines = toRecipeLines(row);
+  const { perServing, unknown } = calcNutrition(lines, row.servings);
+  const counted = lines.some((line) => toGrams(line.quantity, line.unit, line) !== null);
+  return unknown.length > 0 && !counted ? null : perServing.kcal;
 }
 
 // Картка рецепта у списках (RecipeSummary). Категорію й автора копіюємо поле за полем,
@@ -68,7 +72,7 @@ export function toRecipeSummary(row) {
 // Сторінка рецепта (RecipeDetail): картка, інгредієнти з довідковими значеннями, кроки,
 // харчова цінність і позначки поточного користувача
 export function toRecipeDetail(row, { user, isFavorite, myRating }) {
-  const { total, perServing } = calcNutrition(toRecipeLines(row), row.servings);
+  const { total, perServing, unknown } = calcNutrition(toRecipeLines(row), row.servings);
   const canEdit = canEditRecipe(row, user);
   const detail = {
     ...toRecipeSummary(row),
@@ -90,7 +94,8 @@ export function toRecipeDetail(row, { user, isFavorite, myRating }) {
       gramsPerPiece: line.ingredient.gramsPerPiece,
     })),
     steps: row.steps.map((step) => ({ position: step.position, text: step.text })),
-    nutrition: { total, perServing },
+    // Назви продуктів, яких немає в сумі: клієнт пише під таблицею «не враховано: …»
+    nutrition: { total, perServing, unknown: unknown.map((item) => item.name) },
     isFavorite,
     myRating,
     canEdit,

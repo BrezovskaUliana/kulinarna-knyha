@@ -95,15 +95,21 @@ describe('creating, editing and deleting recipes', () => {
     expect(await prisma.recipe.count()).toBe(0);
   });
 
-  it('does not let a user edit someone else’s recipe', async () => {
-    const recipe = await createRecipe({ author: await createUser(), category, ingredient });
-    const stranger = await createUser();
+  it('hides someone else’s unpublished recipe from editing like a missing one and forbids editing a published one', async () => {
+    const author = await createUser();
+    const published = await createRecipe({ author, category, ingredient });
+    const pending = await createRecipe({ author, category, ingredient, status: 'PENDING' });
+    const stranger = signedInAs(await createUser());
 
-    const res = await signedInAs(stranger).patch(`/api/recipes/${recipe.id}`).send(body());
+    const statuses = [
+      await stranger.patch(`/api/recipes/${pending.id}`).send(body()),
+      await stranger.delete(`/api/recipes/${pending.id}`),
+      await stranger.patch(`/api/recipes/${published.id}`).send(body()),
+      await stranger.delete(`/api/recipes/${published.id}`),
+    ].map((res) => res.status);
 
-    expect(res.status).toBe(403);
-    expect(res.body.error.code).toBe('FORBIDDEN');
-    expect(await prisma.recipe.findUnique({ where: { id: recipe.id } })).toEqual(recipe);
+    expect(statuses).toEqual([404, 404, 403, 403]);
+    expect(await prisma.recipe.findMany({ orderBy: { id: 'asc' } })).toEqual([published, pending]);
   });
 
   it('sends the author’s edit of a published recipe back to moderation', async () => {

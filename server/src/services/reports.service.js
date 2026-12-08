@@ -256,7 +256,7 @@ function drawNutrition(doc, lines, servings) {
   if (unknown.length > 0) {
     const names = unknown.map((item) => item.name).join(', ');
     doc.font('regular').fontSize(SIZE.small).fillColor(COLORS.muted);
-    doc.moveDown(0.5).text(`Без урахування: ${names}`);
+    doc.moveDown(0.5).text(`Не враховано: ${names}`);
   }
 }
 
