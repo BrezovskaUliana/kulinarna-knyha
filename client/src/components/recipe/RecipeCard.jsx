@@ -79,9 +79,10 @@ export default function RecipeCard({ recipe, index = 0, extra, headingLevel = 3 
     >
       <div className="relative mx-2.5 mt-2.5 aspect-[4/3] overflow-hidden rounded-tile border-3 border-ink bg-white">
         {recipe.imageUrl && !imageFailed ? (
-          // Назва страви вже є в заголовку картки, тож фото — декоративне
+          // Назва страви вже є в заголовку картки, тож фото — декоративне. Картка бере зменшену
+          // копію фото, якщо сервер її має (thumbUrl), а повне фото лишається для сторінки рецепта
           <img
-            src={recipe.imageUrl}
+            src={recipe.thumbUrl ?? recipe.imageUrl}
             alt=""
             loading="lazy"
             decoding="async"

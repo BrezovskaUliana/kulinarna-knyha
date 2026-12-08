@@ -82,13 +82,14 @@ function stickerContent(kind, recipe) {
 
 // Фото рецепта, смугаста заглушка під час завантаження або ковпак, якщо фото немає
 // (помилка запиту, рецептів менше трьох чи рецепт без фото). Пропорції задано наперед,
-// тож поява фото не зсуває сторінку
+// тож поява фото не зсуває сторінку. Поляроїд показує зменшену копію фото, якщо вона є:
+// перше фото – найбільший елемент першого екрана, і з меншим файлом він з’являється швидше
 function Photo({ recipe, loading, aspect, eager }) {
   if (loading) return <Skeleton className={`${PHOTO} ${aspect}`} />;
   if (recipe?.imageUrl) {
     return (
       <img
-        src={recipe.imageUrl}
+        src={recipe.thumbUrl ?? recipe.imageUrl}
         alt=""
         loading={eager ? 'eager' : 'lazy'}
         fetchPriority={eager ? 'high' : undefined}

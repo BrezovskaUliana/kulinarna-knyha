@@ -65,6 +65,7 @@ describe('recipe search and recipe page', () => {
       title: 'Суп з морквою',
       description: 'Опис рецепта',
       imageUrl: null,
+      thumbUrl: null,
       imageCredit: null,
       category: { id: soups.id, name: 'Супи', slug: 'soups' },
       difficulty: 'EASY',
@@ -78,6 +79,21 @@ describe('recipe search and recipe page', () => {
       status: 'PUBLISHED',
       author: { id: author.id, name: author.name },
       createdAt: carrotSoup.createdAt.toISOString(),
+    });
+  });
+
+  it('gives cards the reduced copy of a seed photo and none for an uploaded photo', async () => {
+    const author = await createUser();
+    await createRecipe({ author, imageUrl: '/uploads/seed/deruny.jpg' });
+    await createRecipe({ author, imageUrl: '/uploads/5b0e3c2a-9f41-4d7e-8a6b-1c2d3e4f5a6b.jpg' });
+
+    const res = await request(app).get('/api/recipes');
+
+    expect(
+      Object.fromEntries(res.body.items.map((item) => [item.imageUrl, item.thumbUrl])),
+    ).toEqual({
+      '/uploads/seed/deruny.jpg': '/uploads/seed/thumbs/deruny.webp',
+      '/uploads/5b0e3c2a-9f41-4d7e-8a6b-1c2d3e4f5a6b.jpg': null,
     });
   });
 

@@ -44,6 +44,16 @@ function kcalPerServing(row) {
   return unknown.length > 0 && !counted ? null : perServing.kcal;
 }
 
+// Фото з початкових даних (/uploads/seed/<slug>.jpg) має зменшену копію для карток, яку
+// prisma/seed.js кладе в /uploads/seed/thumbs/<slug>.webp. Фото, завантажені користувачами,
+// сервер не зменшує: для них null, і картка показує саме фото
+const SEED_PHOTO_URL = /^\/uploads\/seed\/([a-z0-9]+(?:-[a-z0-9]+)*)\.jpg$/;
+
+export function thumbUrlOf(imageUrl) {
+  const match = SEED_PHOTO_URL.exec(imageUrl ?? '');
+  return match ? `/uploads/seed/thumbs/${match[1]}.webp` : null;
+}
+
 // Картка рецепта у списках (RecipeSummary). Категорію й автора копіюємо поле за полем,
 // щоб у відповідь не потрапило нічого зайвого, навіть якщо їх завантажено повністю.
 export function toRecipeSummary(row) {
@@ -53,6 +63,7 @@ export function toRecipeSummary(row) {
     title: row.title,
     description: row.description,
     imageUrl: row.imageUrl,
+    thumbUrl: thumbUrlOf(row.imageUrl),
     imageCredit: row.imageCredit,
     category: { id: row.category.id, name: row.category.name, slug: row.category.slug },
     difficulty: row.difficulty,
