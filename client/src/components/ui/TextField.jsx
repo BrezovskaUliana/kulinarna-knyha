@@ -13,13 +13,7 @@ export default function TextField({ id, label, hint, error, required, className,
       className={className}
     >
       {(fieldProps) => (
-        <input
-          ref={ref}
-          type="text"
-          {...rest}
-          {...fieldProps}
-          className={`h-11 ${fieldClass(error)}`}
-        />
+        <input ref={ref} type="text" {...rest} {...fieldProps} className={fieldClass(error)} />
       )}
     </FormField>
   );

@@ -1,29 +1,43 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, NavLink } from 'react-router';
-import { LogOut, Menu, Plus, ShieldCheck, UserRound, X } from 'lucide-react';
+import Icon from '../icons/Icon.jsx';
+import { RoleBadge } from '../ui/Badge.jsx';
 import Button from '../ui/Button.jsx';
 import { useDialog } from '../ui/useDialog.js';
-import DraftBadge from './DraftBadge.jsx';
+import CountBadge from './CountBadge.jsx';
 import Wordmark from './Wordmark.jsx';
-import { MAIN_NAV } from './navItems.js';
+import { HEADER_BAR, ICON_BUTTON, MAIN_NAV, useNavCounters } from './navItems.js';
+
+// Великий пункт меню: Unbounded, товстий контур з’являється під курсором
+const NAV_LINK =
+  'group/item flex min-h-16 items-center gap-3 rounded-tile border-3 px-4 py-3 font-display text-[clamp(1.3rem,5.6vw,2.1rem)] leading-[1.05] font-extrabold tracking-[-0.03em] no-underline [transition:background-color_.2s,border-color_.2s,translate_.2s_var(--ease-spring),box-shadow_.2s]';
+// Поточна сторінка — чорна «натиснута» плашка з лимонним текстом
+const NAV_LINK_ACTIVE = 'border-ink bg-ink text-lemon shadow-sm';
+const NAV_LINK_IDLE =
+  'border-transparent text-ink hover:translate-[-2px] hover:border-ink hover:shadow-sm';
+// Кожен пункт під курсором заливається своїм кольором, як у дизайні (лимонний на лимонному
+// тлі не видно, тож перший пункт — білий)
+const HOVER_FILLS = ['hover:bg-white', 'hover:bg-sky', 'hover:bg-pink', 'hover:bg-lime'];
 
 const ACCOUNT_LINK =
-  'flex items-center gap-3 rounded-xl px-3 py-3 text-[0.9375rem] font-medium text-ink-soft transition-colors hover:bg-paper-deep hover:text-ink';
+  'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-input px-3 text-left font-semibold text-ink transition-colors hover:bg-lemon';
+const ACCOUNT_ICON = 'size-5 shrink-0';
 
-// Мобільне меню (до 768 px): висувна панель на нативному <dialog>.
-// Фокус переходить у панель і не виходить з неї, Esc закриває, фокус повертається на кнопку меню.
+// Мобільне меню (до 1240 px): лимонний екран на нативному <dialog>, що падає згори з пружиною.
+// Фокус переходить у меню і не виходить з нього, Esc закриває, фокус повертається на кнопку меню.
 // Шапка створює компонент заново при зміні адреси, тож після переходу меню закрите
-export default function MobileNav({ user, loading, draftCount, onLogout }) {
+export default function MobileNav({ user, loading, onLogout }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const dialogProps = useDialog(open, close);
   const dialogId = useId();
+  const counters = useNavCounters();
 
-  // Якщо екран став ширшим за 768 px (телефон повернули горизонтально), обгортка меню ховається,
-  // а відкрите модальне вікно далі блокувало б сторінку. Тож закриваємо його
+  // Якщо екран став ширшим за 1240 px (повернули планшет чи розширили вікно), кнопка меню
+  // ховається, а відкрите модальне вікно далі блокувало б сторінку. Тож закриваємо його
   useEffect(() => {
     if (!open) return undefined;
-    const wideScreen = window.matchMedia('(min-width: 48rem)');
+    const wideScreen = window.matchMedia('(min-width: 77.5rem)');
     const handleChange = (event) => {
       if (event.matches) setOpen(false);
     };
@@ -40,109 +54,134 @@ export default function MobileNav({ user, loading, draftCount, onLogout }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={dialogId}
-        className="grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-paper-deep"
+        className={`${ICON_BUTTON} bg-lemon`}
       >
-        <Menu className="size-6" />
+        <Icon name="menu" className="size-6 max-sm:size-[21px]" />
       </button>
 
       <dialog
         id={dialogId}
         {...dialogProps}
         aria-label="Меню"
-        className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-[min(22rem,calc(100vw-2.5rem))] max-w-none border-0 bg-paper p-0 text-ink shadow-pop backdrop:bg-ink/50 backdrop:backdrop-blur-[2px] starting:translate-x-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-transparent p-0 text-ink backdrop:bg-transparent"
       >
         {open && (
-          <div className="flex h-full flex-col overflow-y-auto px-5 pt-4 pb-6">
-            {/* Кнопка закриття перша в розмітці — саме вона отримує фокус при відкритті */}
-            <div className="flex flex-row-reverse items-center justify-between gap-3">
+          // Обгортка займає все вікно, тож клік усередині ніколи не потрапляє на сам <dialog>
+          // і не сприймається як клік по затемненню
+          <div className="flex size-full animate-drop flex-col overflow-y-auto bg-grid-lemon px-(--pad) pt-3.5 pb-8 max-sm:pt-3">
+            {/* Та сама біла «пігулка», що й у шапці, на тому самому місці: кнопка меню наче
+                перетворюється на хрестик. Кнопка закриття перша в розмітці — саме вона
+                отримує фокус при відкритті, а flex-row-reverse ставить її праворуч */}
+            <div className={`${HEADER_BAR} shrink-0 flex-row-reverse justify-between`}>
               <button
                 type="button"
                 onClick={close}
                 aria-label="Закрити меню"
-                className="-mr-1.5 grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-paper-deep"
+                className={`${ICON_BUTTON} bg-lemon`}
               >
-                <X className="size-6" />
+                <Icon name="close" className="size-6 max-sm:size-[21px]" />
               </button>
               <Wordmark onClick={close} />
             </div>
 
-            <nav aria-label="Основна навігація" className="mt-8">
-              <ul className="border-t border-line">
-                {MAIN_NAV.map(({ to, label, icon: Icon, showDraftCount }) => (
-                  <li key={to} className="border-b border-line">
+            <nav
+              aria-label="Основна навігація"
+              className="mx-auto mt-8 w-full max-w-xl max-sm:mt-6"
+            >
+              <ul className="grid gap-2">
+                {MAIN_NAV.map(({ to, label, counter }, index) => (
+                  <li key={to}>
                     <NavLink
                       to={to}
                       onClick={close}
-                      className="group flex items-center gap-4 py-4 font-display text-2xl text-ink transition-colors hover:text-primary-strong aria-[current=page]:text-primary-strong"
+                      className={({ isActive }) =>
+                        `${NAV_LINK} ${isActive ? NAV_LINK_ACTIVE : `${NAV_LINK_IDLE} ${HOVER_FILLS[index]}`}`
+                      }
                     >
+                      <span className="min-w-0">{label}</span>
+                      {counter && <CountBadge {...counters[counter]} />}
                       <Icon
-                        className="size-5 text-muted group-aria-[current=page]:text-primary-strong"
-                        strokeWidth={1.75}
+                        name="arrow"
+                        className="ml-auto size-7 shrink-0 group-hover/item:animate-nudge max-sm:size-6"
                       />
-                      <span className="flex-1">{label}</span>
-                      {showDraftCount && <DraftBadge count={draftCount} />}
                     </NavLink>
                   </li>
                 ))}
               </ul>
             </nav>
 
-            <div className="mt-auto pt-10">
-              {loading && <div aria-hidden="true" className="h-24 rounded-2xl bg-paper-deep" />}
+            <div className="mx-auto mt-auto w-full max-w-xl pt-10">
+              {loading && (
+                <div
+                  aria-hidden="true"
+                  className="h-32 -rotate-1 rounded-card border-3 border-ink/30 bg-white/50"
+                />
+              )}
 
               {!loading && !user && (
-                <div className="grid gap-3">
-                  <Button to="/register" onClick={close} size="lg">
-                    Реєстрація
-                  </Button>
-                  <Button to="/login" onClick={close} variant="secondary" size="lg">
-                    Увійти
-                  </Button>
+                <div className="-rotate-1 rounded-card border-3 border-ink bg-white p-4 shadow-md">
+                  <p className="px-1 font-hand text-[1.45rem] leading-tight font-bold">
+                    Увійдіть, щоб зберігати обране й додавати свої рецепти
+                  </p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <Button variant="ghost" size="lg" icon="user" to="/login" onClick={close}>
+                      Увійти
+                    </Button>
+                    <Button variant="accent" size="lg" to="/register" onClick={close}>
+                      Реєстрація
+                    </Button>
+                  </div>
                 </div>
               )}
 
               {!loading && user && (
-                <div className="rounded-2xl bg-surface p-2 ring-1 ring-line">
-                  <div className="flex items-center gap-3 px-3 pt-2 pb-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft font-display text-lg text-primary-strong">
+                <div className="-rotate-1 rounded-card border-3 border-ink bg-white p-3 shadow-md">
+                  <div className="flex items-center gap-3 px-2 pt-1 pb-3">
+                    <span
+                      aria-hidden="true"
+                      className="grid size-14 shrink-0 place-items-center rounded-full border-3 border-ink bg-lemon font-display text-2xl leading-none font-black"
+                    >
                       {user.name.trim().charAt(0).toUpperCase() || '?'}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate font-semibold">{user.name}</p>
-                      <p className="truncate text-[0.8125rem] text-muted">{user.email}</p>
+                      <p className="truncate font-display leading-tight font-extrabold">
+                        {user.name}
+                      </p>
+                      <p className="truncate text-[0.85rem] text-ink-soft">{user.email}</p>
+                      <RoleBadge role={user.role} className="mt-1.5" />
                     </div>
                   </div>
-                  <ul className="border-t border-line pt-1">
+                  <ul className="border-t-[2.5px] border-dashed border-ink pt-2">
                     <li>
                       <Link to="/recipes/new" onClick={close} className={ACCOUNT_LINK}>
-                        <Plus className="size-5" />
+                        <Icon name="plus" className={ACCOUNT_ICON} />
                         Додати рецепт
                       </Link>
                     </li>
                     <li>
                       <Link to="/profile" onClick={close} className={ACCOUNT_LINK}>
-                        <UserRound className="size-5" />
-                        Профіль
+                        <Icon name="user" className={ACCOUNT_ICON} />
+                        Мій профіль
                       </Link>
                     </li>
                     {user.role === 'ADMIN' && (
                       <li>
                         <Link to="/admin" onClick={close} className={ACCOUNT_LINK}>
-                          <ShieldCheck className="size-5" />
-                          Адмін-панель
+                          <Icon name="check" className={ACCOUNT_ICON} />
+                          Адміністрування
                         </Link>
                       </li>
                     )}
-                    <li>
+                    <li className="mt-1 border-t-[2.5px] border-dashed border-ink pt-1">
                       <button
                         type="button"
                         onClick={() => {
                           close();
                           onLogout();
                         }}
-                        className={`${ACCOUNT_LINK} w-full text-left`}
+                        className={ACCOUNT_LINK}
                       >
-                        <LogOut className="size-5" />
+                        <Icon name="arrow" className={ACCOUNT_ICON} />
                         Вийти
                       </button>
                     </li>

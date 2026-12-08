@@ -5,6 +5,8 @@
     margin: 16mm 14mm;
   }
 
+  /* Без заливок і фонових візерунків (клітинка, горошок, скатертина й смужки — теж фон,
+     їх прибирає background), без тіней, анімацій, переходів і нахилів */
   *,
   ::before,
   ::after {
@@ -12,11 +14,21 @@
     color: #000 !important;
     box-shadow: none !important;
     text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+    rotate: none !important;
+    scale: none !important;
+    transform: none !important;
   }
 
   html,
   body {
     background: #fff !important;
+  }
+
+  /* Блоки, до яких ще не докрутили, на папері теж видно */
+  .reveal-pending {
+    opacity: 1 !important;
   }
 
   /* Шапка, навігація, підвал, кнопки, сповіщення й усе, позначене «лише для екрана» */
@@ -28,6 +40,13 @@
   nav,
   button,
   dialog {
+    display: none !important;
+  }
+
+  /* Декор дизайну: каракулі, скотч і наліпки-прикраси, приховані від програм зчитування */
+  .doodle,
+  .tape,
+  .sticker[aria-hidden='true'] {
     display: none !important;
   }
 

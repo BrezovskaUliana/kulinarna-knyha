@@ -1,15 +1,16 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import { RotateCw } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import ErrorState from '../ui/ErrorState.jsx';
-import Spinner from '../ui/Spinner.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import Footer from './Footer.jsx';
 import Header from './Header.jsx';
+import PageSkeleton from './PageSkeleton.jsx';
 import SkipLink from './SkipLink.jsx';
 
-// Каркас сторінки на CSS Grid: шапка, вміст, що займає весь вільний простір, і підвал
+// Каркас сторінки на CSS Grid: шапка, вміст, що займає весь вільний простір, і підвал.
+// id="top" — ціль кнопки «Нагору» в підвалі. Він стоїть на обгортці, а не на липкій шапці:
+// прилиплу шапку браузер вважає вже видимою і до початку сторінки не прокрутив би
 export default function Layout() {
   const { pathname } = useLocation();
 
@@ -19,7 +20,7 @@ export default function Layout() {
   }, [pathname]);
 
   return (
-    <div className="grid min-h-dvh grid-rows-[auto_1fr_auto]">
+    <div id="top" className="grid min-h-dvh grid-rows-[auto_1fr_auto]">
       <SkipLink />
       <Header />
       <main id="main" tabIndex={-1} className="min-w-0 focus:shadow-none focus:outline-none">
@@ -33,22 +34,13 @@ export default function Layout() {
                 title="Не вдалося відкрити сторінку"
                 message="Можливо, сайт щойно оновився або перервалося з’єднання. Спробуйте перезавантажити сторінку."
                 action={
-                  <Button onClick={() => window.location.reload()}>
-                    <RotateCw className="size-4" />
-                    Перезавантажити сторінку
-                  </Button>
+                  <Button onClick={() => window.location.reload()}>Перезавантажити сторінку</Button>
                 }
               />
             </div>
           }
         >
-          <Suspense
-            fallback={
-              <div className="grid min-h-[60vh] place-items-center">
-                <Spinner size="lg" label="Завантаження сторінки…" />
-              </div>
-            }
-          >
+          <Suspense fallback={<PageSkeleton />}>
             <Outlet />
           </Suspense>
         </ErrorBoundary>

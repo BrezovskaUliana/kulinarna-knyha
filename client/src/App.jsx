@@ -4,6 +4,7 @@ import Layout from './components/layout/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { ToastProvider } from './components/ui/Toast.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { FavoritesProvider } from './context/FavoritesContext.jsx';
 import { ShoppingDraftProvider } from './context/ShoppingDraftContext.jsx';
 
 const HomePage = lazy(() => import('./pages/HomePage.jsx'));
@@ -25,58 +26,60 @@ export default function App() {
       <AuthProvider>
         <ShoppingDraftProvider>
           <ToastProvider>
-            <Routes>
-              <Route element={<Layout />}>
-                <Route index element={<HomePage />} />
-                <Route path="recipes" element={<CatalogPage />} />
-                <Route
-                  path="recipes/new"
-                  element={
-                    <ProtectedRoute>
-                      <RecipeFormPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="recipes/:slug" element={<RecipePage />} />
-                <Route
-                  path="recipes/:slug/edit"
-                  element={
-                    <ProtectedRoute>
-                      <RecipeFormPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="favorites"
-                  element={
-                    <ProtectedRoute>
-                      <FavoritesPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="shopping-list" element={<ShoppingListPage />} />
-                <Route path="what-to-cook" element={<WhatToCookPage />} />
-                <Route
-                  path="profile"
-                  element={
-                    <ProtectedRoute>
-                      <ProfilePage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="login" element={<LoginPage />} />
-                <Route path="register" element={<RegisterPage />} />
-                <Route
-                  path="admin"
-                  element={
-                    <ProtectedRoute roles={['ADMIN']}>
-                      <AdminPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="*" element={<NotFoundPage />} />
-              </Route>
-            </Routes>
+            <FavoritesProvider>
+              <Routes>
+                <Route element={<Layout />}>
+                  <Route index element={<HomePage />} />
+                  <Route path="recipes" element={<CatalogPage />} />
+                  <Route
+                    path="recipes/new"
+                    element={
+                      <ProtectedRoute>
+                        <RecipeFormPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="recipes/:slug" element={<RecipePage />} />
+                  <Route
+                    path="recipes/:slug/edit"
+                    element={
+                      <ProtectedRoute>
+                        <RecipeFormPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="favorites"
+                    element={
+                      <ProtectedRoute>
+                        <FavoritesPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="shopping-list" element={<ShoppingListPage />} />
+                  <Route path="what-to-cook" element={<WhatToCookPage />} />
+                  <Route
+                    path="profile"
+                    element={
+                      <ProtectedRoute>
+                        <ProfilePage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="login" element={<LoginPage />} />
+                  <Route path="register" element={<RegisterPage />} />
+                  <Route
+                    path="admin"
+                    element={
+                      <ProtectedRoute roles={['ADMIN']}>
+                        <AdminPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
+              </Routes>
+            </FavoritesProvider>
           </ToastProvider>
         </ShoppingDraftProvider>
       </AuthProvider>

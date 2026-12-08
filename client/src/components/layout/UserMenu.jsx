@@ -1,13 +1,16 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { ChevronDown, LogOut, Plus, ShieldCheck, UserRound } from 'lucide-react';
-import Badge from '../ui/Badge.jsx';
+import Icon from '../icons/Icon.jsx';
+import { RoleBadge } from '../ui/Badge.jsx';
 
+// Рядок списку: щонайменше 44px заввишки, під курсором заливається лимонним
 const ITEM =
-  'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ink-soft transition-colors hover:bg-paper hover:text-ink';
+  'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-input px-3 text-left text-[0.95rem] font-semibold text-ink transition-colors hover:bg-lemon';
+const ITEM_ICON = 'size-5 shrink-0';
 
-// Меню користувача в шапці: кнопка розкриває список дій.
-// Закривається клавішею Esc (фокус повертається на кнопку), кліком поза меню або коли фокус іде далі
+// Меню користувача в шапці: кнопка (аватар з першою літерою імені, ім’я, стрілка) розкриває
+// картку-наліпку з діями. Закривається клавішею Esc (фокус повертається на кнопку),
+// кліком поза меню або коли фокус іде далі
 export default function UserMenu({ user, onLogout }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -54,53 +57,59 @@ export default function UserMenu({ user, onLogout }) {
         aria-controls={panelId}
         aria-label={`Меню користувача: ${user.name}`}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-10 items-center gap-2 rounded-full py-1 pr-2.5 pl-1 text-sm font-semibold text-ink transition-colors hover:bg-paper-deep aria-expanded:bg-paper-deep"
+        className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border-[2.5px] border-transparent py-0.5 pr-3 pl-0.5 text-ink [transition:background-color_.2s,border-color_.2s,translate_.2s_var(--ease-spring),box-shadow_.2s] hover:translate-[-2px] hover:border-ink hover:bg-lemon hover:shadow-[3px_3px_0_var(--color-ink)] aria-expanded:border-ink aria-expanded:bg-lemon"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-primary-soft font-display text-base text-primary-strong">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full border-3 border-ink bg-lemon font-display text-[1.05rem] leading-none font-black">
           {initial}
         </span>
-        <span className="hidden max-w-28 truncate lg:block xl:max-w-40">{user.name}</span>
-        <ChevronDown
-          className={`size-4 text-ink-soft transition-transform ${open ? 'rotate-180' : ''}`}
-        />
+        <span className="max-w-40 truncate font-semibold">{user.name}</span>
+        {/* Стрілка «вниз», намальована тим самим пером, що й іконки; у відкритому меню дивиться вгору */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`size-4 shrink-0 transition-transform duration-300 ease-spring ${open ? 'rotate-180' : ''}`}
+        >
+          <path d="M5.6 9.2l6.4 6.2 6.4-6.4" />
+        </svg>
       </button>
 
       <div
         id={panelId}
         hidden={!open}
-        className="absolute top-full right-0 z-50 mt-2 w-64 rounded-2xl bg-surface p-2 shadow-pop ring-1 ring-line motion-safe:animate-pop-in"
+        className="absolute top-full right-0 z-50 mt-3 w-72 origin-top-right rotate-1 animate-drop rounded-tile border-3 border-ink bg-white p-2 shadow-md"
       >
-        <div className="border-b border-line px-3 pt-2 pb-3">
-          <p className="truncate font-semibold text-ink">{user.name}</p>
-          <p className="truncate text-[0.8125rem] text-muted">{user.email}</p>
-          {user.role === 'ADMIN' && (
-            <Badge tone="primary" className="mt-2">
-              Адміністратор
-            </Badge>
-          )}
+        <div className="px-3 pt-2 pb-3">
+          <p className="truncate font-display leading-tight font-extrabold">{user.name}</p>
+          <p className="truncate text-[0.85rem] text-ink-soft">{user.email}</p>
+          <RoleBadge role={user.role} className="mt-2" />
         </div>
-        <ul className="pt-2">
+        <ul className="border-t-[2.5px] border-dashed border-ink pt-2">
           <li>
             <Link to="/recipes/new" onClick={close} className={ITEM}>
-              <Plus className="size-4" />
+              <Icon name="plus" className={ITEM_ICON} />
               Додати рецепт
             </Link>
           </li>
           <li>
             <Link to="/profile" onClick={close} className={ITEM}>
-              <UserRound className="size-4" />
-              Профіль
+              <Icon name="user" className={ITEM_ICON} />
+              Мій профіль
             </Link>
           </li>
           {user.role === 'ADMIN' && (
             <li>
               <Link to="/admin" onClick={close} className={ITEM}>
-                <ShieldCheck className="size-4" />
-                Адмін-панель
+                <Icon name="check" className={ITEM_ICON} />
+                Адміністрування
               </Link>
             </li>
           )}
-          <li className="mt-1 border-t border-line pt-1">
+          <li className="mt-1 border-t-[2.5px] border-dashed border-ink pt-1">
             <button
               type="button"
               onClick={() => {
@@ -109,7 +118,7 @@ export default function UserMenu({ user, onLogout }) {
               }}
               className={ITEM}
             >
-              <LogOut className="size-4" />
+              <Icon name="arrow" className={ITEM_ICON} />
               Вийти
             </button>
           </li>
