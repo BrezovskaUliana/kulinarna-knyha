@@ -91,6 +91,35 @@ describe('shopping lists', () => {
     });
   });
 
+  it('names each recipe that is gone or hidden by its place in the request and creates no list', async () => {
+    const user = await createUser();
+    const { pancakes, pie } = await createPancakesAndPie(user);
+    const hidden = await createRecipe({ author: await createUser(), status: 'PENDING' });
+
+    const res = await signedInAs(user)
+      .post('/api/shopping-lists')
+      .send({
+        recipes: [
+          { recipeId: pancakes.id, servings: 2 },
+          { recipeId: 99999, servings: 2 },
+          { recipeId: hidden.id, servings: 2 },
+          { recipeId: pie.id, servings: 4 },
+        ],
+      });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error).toEqual({
+      status: 404,
+      code: 'NOT_FOUND',
+      message: 'Рецепти не знайдено',
+      details: [
+        { path: 'recipes.1.recipeId', message: 'Рецепт не знайдено' },
+        { path: 'recipes.2.recipeId', message: 'Рецепт не знайдено' },
+      ],
+    });
+    expect(await prisma.shoppingList.count()).toBe(0);
+  });
+
   it('answers 404 to another user reading the list, checking its item or deleting it, and keeps the list', async () => {
     const owner = await createUser();
     const list = await createList(owner);

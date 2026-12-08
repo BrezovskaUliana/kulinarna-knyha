@@ -35,7 +35,7 @@ function MatchRow({ match, index }) {
     >
       {recipe.imageUrl && !photoFailed ? (
         <img
-          src={recipe.imageUrl}
+          src={recipe.thumbUrl ?? recipe.imageUrl}
           alt=""
           width={272}
           height={272}

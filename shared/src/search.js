@@ -269,17 +269,18 @@ function pageSize(limit) {
 
 /**
  * Пошук рецептів: фільтри, сортування і потрібна сторінка.
- * Середнє C для рейтингу рахується по всіх вхідних рецептах, ще до фільтрів.
+ * Середнє C для рейтингу можна передати (сервер рахує його за всіма опублікованими рецептами);
+ * без нього C рахується по всіх вхідних рецептах, ще до фільтрів.
  * Складність: O(n·m) для фільтрів і балів (n — кількість рецептів, m — кількість слів запиту ×
  * довжина тексту) та O(n log n) для сортування.
  * Формула: pages = ⌈total / limit⌉, сторінка page — рецепти з (page − 1)·limit до page·limit
  * @param {SearchRecipe[]} recipes
  * @param {SearchCriteria} [criteria]
+ * @param {number} [ratingMean] середня оцінка по сайту C
  * @returns {SearchPage}
  */
-export function searchRecipes(recipes, criteria = {}) {
+export function searchRecipes(recipes, criteria = {}, ratingMean = globalMeanRating(recipes)) {
   const terms = toTerms(criteria.q);
-  const ratingMean = globalMeanRating(recipes);
   const page = pageNumber(criteria.page);
   const limit = pageSize(criteria.limit);
 

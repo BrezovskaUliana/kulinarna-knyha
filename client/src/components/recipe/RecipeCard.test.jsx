@@ -36,7 +36,7 @@ function LoginAddress() {
 
 // Картка з провайдерами застосунку. Сервер відповідає { user: null } на перевірку сесії, тобто
 // відвідувач — гість; чекаємо цієї відповіді, щоб обране вже знало, що користувач не увійшов
-async function renderCard(overrides = {}, { index, path = '/recipes' } = {}) {
+async function renderCard(overrides = {}, { path = '/recipes' } = {}) {
   const view = render(
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
@@ -45,7 +45,7 @@ async function renderCard(overrides = {}, { index, path = '/recipes' } = {}) {
             <Routes>
               <Route
                 path="/recipes"
-                element={<RecipeCard recipe={{ ...recipe, ...overrides }} index={index} />}
+                element={<RecipeCard recipe={{ ...recipe, ...overrides }} />}
               />
               <Route path="/login" element={<LoginAddress />} />
             </Routes>
@@ -92,17 +92,6 @@ describe('RecipeCard', () => {
       'src',
       '/uploads/seed/thumbs/borshch.webp',
     );
-  });
-
-  it('colours cards by their place in the list and starts over after eight', async () => {
-    await renderCard({}, { index: 0 });
-    await renderCard({}, { index: 1 });
-    await renderCard({}, { index: 8 });
-
-    const [first, second, ninth] = screen.getAllByRole('article');
-    expect(first).toHaveClass('bg-lemon');
-    expect(second).toHaveClass('bg-lime');
-    expect(ninth).toHaveClass('bg-lemon');
   });
 
   it('shows no heart on a recipe that is waiting for moderation', async () => {

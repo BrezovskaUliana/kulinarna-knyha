@@ -1,5 +1,6 @@
 import { RECIPE_STATUS, ROLES, normalizeText } from '@cookbook/shared';
 import { prisma } from '../models/prisma.js';
+import { thumbUrlOf } from '../models/recipe.model.js';
 import { publicUserSelect } from '../models/user.model.js';
 import { AppError, BadRequestError, NotFoundError } from '../utils/errors.js';
 import { toPage } from '../utils/pagination.js';
@@ -35,7 +36,9 @@ export async function listRecipes({ status = RECIPE_STATUS.PENDING, page, limit,
     }),
     prisma.recipe.count({ where }),
   ]);
-  return toPage(items, total, page, limit);
+  // Мініатюра в списку модерації бере зменшену копію фото, якщо вона є (як картки каталогу)
+  const withThumbs = items.map((item) => ({ ...item, thumbUrl: thumbUrlOf(item.imageUrl) }));
+  return toPage(withThumbs, total, page, limit);
 }
 
 // Опублікований рецепт не має причини відхилення, тож стара причина стирається

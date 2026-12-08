@@ -40,7 +40,7 @@ function idList(value) {
 }
 
 /**
- * Критерії пошуку рецептів, які приймає searchRecipes із search.js.
+ * Критерії пошуку рецептів: search.service.js на сервері передає їх у searchRecipes із search.js.
  * @typedef {object} SearchCriteria
  * @property {string} [q] текст запиту без пробілів по краях
  * @property {string} [category] slug категорії
