@@ -157,7 +157,8 @@ export const openapiSpec = {
               message: { type: 'string', example: 'Рецепт не знайдено' },
               details: {
                 type: 'array',
-                description: 'Помилки полів (лише для помилок валідації)',
+                description:
+                  'Перелік помилок за місцем у запиті: поля форми (VALIDATION_ERROR), параметри запиту (BAD_REQUEST) або рецепти, яких немає, під час створення списку покупок (NOT_FOUND). В інших відповідях поля немає',
                 items: {
                   type: 'object',
                   required: ['path', 'message'],
@@ -643,9 +644,11 @@ export const openapiSpec = {
           ingredientId: { type: 'integer', minimum: 1 },
           quantity: {
             type: ['number', 'null'],
-            exclusiveMinimum: 0,
+            minimum: 0.001,
             maximum: 100000,
-            description: 'Обов’язкова для всіх одиниць, крім «за смаком» (там null)',
+            multipleOf: 0.001,
+            description:
+              'Обов’язкова для всіх одиниць, крім «за смаком» (там null); не більше трьох знаків після коми',
           },
           unit: { $ref: '#/components/schemas/Unit' },
           note: { type: 'string', maxLength: 100, example: 'дрібно нарізати' },

@@ -86,10 +86,26 @@ export function normalizeAndRound(quantity, unit) {
 }
 
 /**
+ * Подає кількість у зручнішій одиниці (normalizeUnit) без округлення, якщо число в ній
+ * записується точно: у кг і л — до двох знаків після коми, в інших одиницях — до трьох.
+ * Інакше лишає одиницю, яку вказав автор: 1500 г → 1,5 кг, 1250 г → 1,25 кг, 0,4 кг → 400 г,
+ * а 1001 г і 4 ч. л. лишаються як є.
+ * @param {number|null} quantity
+ * @param {string} unit код з UNITS
+ * @returns {{ quantity: number|null, unit: string }}
+ */
+export function normalizeExact(quantity, unit) {
+  const value = normalizeUnit(quantity, unit);
+  if (value.unit === unit) return value;
+  const digits = value.unit === 'kg' || value.unit === 'l' ? 2 : FRACTION_DIGITS;
+  return isMultipleOf(value.quantity, 10 ** -digits) ? value : { quantity, unit };
+}
+
+/**
  * Подає кількість текстом: «1,5 кг», «1½ ст. л.», «3 дрібки», «за смаком».
- * Кількість тут не округлюється: округлюють scaleIngredients (після перерахунку порцій)
- * і aggregateShoppingList (суми у списку покупок). Зручнішу одиницю (normalizeUnit) беремо,
- * лише якщо в ній число записується точно: 1500 г → «1,5 кг», а 4 ч. л. лишаються «4 ч. л.».
+ * Кількість тут не округлюється: округлюють scaleIngredients і aggregateShoppingList, коли
+ * кількість порцій змінено. Зручнішу одиницю беремо, лише якщо в ній число записується точно
+ * (normalizeExact): 1500 г → «1,5 кг», а 1001 г і 4 ч. л. лишаються «1001 г» і «4 ч. л.».
  * Формула: текст = число + пробіл + одиниця; чверті в ложках, склянках і штуках — знаками ¼, ½, ¾.
  * @param {number|null} quantity
  * @param {string} unit код з UNITS
@@ -97,7 +113,7 @@ export function normalizeAndRound(quantity, unit) {
  */
 export function formatQuantity(quantity, unit) {
   if (typeof quantity !== 'number' || unit === 'to_taste') return UNITS.to_taste.label;
-  const value = exactUnit(quantity, unit);
+  const value = normalizeExact(quantity, unit);
   if (value.unit === 'pinch') {
     return `${numberFormat.format(value.quantity)} ${PINCH_WORDS[pluralRules.select(value.quantity)]}`;
   }
@@ -107,12 +123,6 @@ export function formatQuantity(quantity, unit) {
       : numberFormat.format(value.quantity);
   const label = UNITS[value.unit] ? UNITS[value.unit].label : value.unit;
   return `${number} ${label}`;
-}
-
-// Зручніша одиниця, якщо кількість у ній записується точно, інакше та, яку вказав автор
-function exactUnit(quantity, unit) {
-  const value = normalizeUnit(quantity, unit);
-  return isMultipleOf(value.quantity, 10 ** -FRACTION_DIGITS) ? value : { quantity, unit };
 }
 
 // Чи кратне число кроку step; похибку дробів не враховуємо (16,5 / 15 = 1,1 ст. л.)

@@ -101,6 +101,18 @@ describe('recipeInputSchema', () => {
       ]);
     }
   });
+
+  it('accepts quantities from 0.001 with up to three decimals and rejects finer ones', () => {
+    const withQuantity = (quantity) => ({
+      ...recipe,
+      ingredients: [{ ingredientId: 1, quantity, unit: 'g' }],
+    });
+    expect([0.0001, 0.125, 1.2345].map((q) => issues(recipeInputSchema, withQuantity(q)))).toEqual([
+      [['ingredients.0.quantity', 'Кількість має бути не меншою за 0,001']],
+      [],
+      [['ingredients.0.quantity', 'Не більше трьох знаків після коми']],
+    ]);
+  });
 });
 
 describe('searchQuerySchema', () => {

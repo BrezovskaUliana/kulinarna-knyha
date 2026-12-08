@@ -34,8 +34,9 @@ describe('перерахунок порцій і показ кількості',
     expect(shown(scaleIngredients(lines, 4, 6))).toEqual(['190 г', '20 г', '2 ст. л.']);
   });
 
-  it('переводить грами в кілограми від 1000 г і кілограми в грами менше 1 кг', () => {
+  it('переводить грами в кілограми від 1000 г, якщо вистачає двох знаків після коми, і кілограми в грами менше 1 кг', () => {
     expect(formatQuantity(1500, 'g')).toBe('1,5 кг');
+    expect([formatQuantity(1001, 'g'), formatQuantity(1250, 'g')]).toEqual(['1001 г', '1,25 кг']);
     expect(formatQuantity(0.4, 'kg')).toBe('400 г');
     expect(shownAfterScaling(999, 'g')).toBe('1 кг');
   });
