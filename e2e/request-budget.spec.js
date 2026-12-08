@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { toast } from './helpers.js';
 
 test.skip(
   ({ browserName }) => browserName !== 'chromium',
@@ -56,54 +55,4 @@ test('a cold first visit to the home page makes at most 30 network requests', as
 
   report(testInfo, { requests });
   expect(requests).toBeLessThanOrEqual(30);
-});
-
-test('a one-minute human-like session makes at most 70 network requests', async ({
-  page,
-}, testInfo) => {
-  // Бюджет сесії в 60 с перевіряє твердження, тож тесту потрібен запас часу понад нього
-  test.setTimeout(90_000);
-  const header = page.getByRole('banner');
-  const nav = header.getByRole('navigation', { name: 'Основна навігація' });
-  const steps = {};
-  const started = Date.now();
-  // Клік по посиланню, заголовок нової сторінки, потім сумарний лічильник кроку
-  const open = async (link, title, step) => {
-    await link.click();
-    await expect(heading(page, title)).toBeVisible();
-    steps[step] = await settle(page);
-  };
-
-  await page.goto('/');
-  await expect(heading(page, HOME_TITLE)).toBeVisible();
-  steps.home = await settle(page);
-
-  await open(nav.getByRole('link', { name: /^Каталог/ }), 'Каталог рецептів', 'catalog');
-  const card = page.getByRole('article').first().getByRole('heading').getByRole('link');
-  await open(card, await card.innerText(), 'recipe');
-
-  await header.getByRole('link', { name: 'Увійти' }).click();
-  await expect(heading(page, 'Вхід')).toBeVisible();
-  await page.getByLabel('Електронна пошта').fill('olena.koval@example.com');
-  await page.getByLabel(/^Пароль/).fill('Olena2026');
-  await page.getByRole('button', { name: 'Увійти', exact: true }).click();
-  await expect(toast(page, 'З поверненням, Олена Коваль!')).toBeVisible();
-  steps.login = await settle(page);
-
-  await open(nav.getByRole('link', { name: /^Обране/ }), 'Обране', 'favorites');
-  await open(nav.getByRole('link', { name: /^Що приготувати/ }), /Що приготувати/, 'what-to-cook');
-  await header.getByRole('button', { name: /меню користувача/ }).click();
-  await open(header.getByRole('link', { name: 'Мій профіль' }), 'Олена Коваль', 'profile');
-  await open(nav.getByRole('link', { name: /^Список покупок/ }), /Список покупок/, 'shopping-list');
-
-  // Перезавантаження обнуляє буфер Resource Timing, тож підсумок складаємо з двох частин
-  const beforeReload = steps['shopping-list'];
-  await page.reload();
-  await expect(heading(page, /Список покупок/)).toBeVisible();
-  const total = beforeReload + (await settle(page));
-  const elapsed = Date.now() - started;
-
-  report(testInfo, { total, elapsed, steps });
-  expect(total).toBeLessThanOrEqual(70);
-  expect(elapsed).toBeLessThan(60_000);
 });

@@ -35,10 +35,11 @@ function BestMatchRow({ match }) {
     <div
       className={`${ROW} animate-match [transition:translate_.25s_var(--ease-spring),box-shadow_.2s] hover:-translate-[3px] hover:shadow-[9px_9px_0_var(--color-ink)] has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ink`}
     >
-      {/* Рядок з'являється після запиту й може бути нижче першого екрана, тож фото вантажимо ліниво */}
+      {/* Рядок з'являється після запиту й може бути нижче першого екрана, тож фото вантажимо ліниво;
+          для мініатюри досить зменшеної копії, якщо вона є */}
       {recipe.imageUrl && !photoFailed ? (
         <img
-          src={recipe.imageUrl}
+          src={recipe.thumbUrl ?? recipe.imageUrl}
           alt=""
           width={272}
           height={272}

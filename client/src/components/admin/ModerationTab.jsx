@@ -81,7 +81,7 @@ const COLUMNS = [
     primary: true,
     cell: (recipe) => (
       <span className="flex items-center gap-3">
-        <RecipeThumb imageUrl={recipe.imageUrl} />
+        <RecipeThumb imageUrl={recipe.thumbUrl ?? recipe.imageUrl} />
         <span className="min-w-0">
           <span className="block leading-tight">{recipe.title}</span>
           {recipe.category && (

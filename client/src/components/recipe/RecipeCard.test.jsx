@@ -85,6 +85,15 @@ describe('RecipeCard', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
+  it('loads the reduced copy of the photo when the server has one', async () => {
+    const { container } = await renderCard({ thumbUrl: '/uploads/seed/thumbs/borshch.webp' });
+
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      '/uploads/seed/thumbs/borshch.webp',
+    );
+  });
+
   it('colours cards by their place in the list and starts over after eight', async () => {
     await renderCard({}, { index: 0 });
     await renderCard({}, { index: 1 });

@@ -6,7 +6,11 @@ test('a visitor registers, logs out from the user menu and logs back in', async 
 }, testInfo) => {
   const user = newUser(testInfo);
   const header = page.getByRole('banner');
-  const userMenu = header.getByRole('button', { name: `Меню користувача: ${user.name}` });
+  // Меню користувача, на кнопці якого видно ім’я цього користувача. Назву кнопки не порівнюємо
+  // дослівно: пробіли між іменем і словами «меню користувача» залежать від розмітки
+  const userMenu = header
+    .getByRole('button', { name: /меню користувача/ })
+    .filter({ hasText: user.name });
   const loginLink = header.getByRole('link', { name: 'Увійти' });
   // Заголовок головної: перехід завершено, і шапка вже не перемальовується під час кліку
   const homeTitle = page.getByRole('heading', { level: 1, name: 'Готуй так, щоб аж шкварчало!' });

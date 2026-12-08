@@ -390,6 +390,7 @@ export const openapiSpec = {
           'title',
           'description',
           'imageUrl',
+          'thumbUrl',
           'imageCredit',
           'category',
           'difficulty',
@@ -413,6 +414,13 @@ export const openapiSpec = {
             type: ['string', 'null'],
             description: 'Шлях до фото на цьому сервері; null, якщо фото немає',
             example: '/uploads/borshch.jpg',
+          },
+          thumbUrl: {
+            type: ['string', 'null'],
+            description:
+              'Зменшена копія фото для карток (WebP шириною 640 px). Є лише у фото демонстраційних рецептів: /uploads/seed/<назва>.jpg → /uploads/seed/thumbs/<назва>.webp; для завантажених фото та рецептів без фото null, тоді картка показує imageUrl',
+            // У прикладі imageUrl – завантажене фото, тож зменшеної копії немає
+            example: null,
           },
           imageCredit: { type: ['string', 'null'], description: 'Автор або джерело фото' },
           category: {

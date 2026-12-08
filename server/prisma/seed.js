@@ -22,6 +22,9 @@ const serverDir = fileURLToPath(new URL('..', import.meta.url));
 const dataDir = fileURLToPath(new URL('./seed-data/', import.meta.url));
 const uploadDir = env.uploadDir ?? path.resolve(serverDir, process.env.UPLOAD_DIR ?? 'uploads');
 const seedImageDir = path.join(uploadDir, 'seed');
+// Зменшені копії фото (WebP шириною 640 px) для карток рецептів; сторінка рецепта показує саме фото
+const seedThumbDir = path.join(seedImageDir, 'thumbs');
+const thumbName = (photo) => `${photo.slug}.webp`;
 
 // Допустимі коди беруться з @cookbook/shared, тож дані перевіряються за тими самими довідниками,
 // що й у застосунку
@@ -257,6 +260,9 @@ function validatePhotos(photos, refs) {
     const isPlainName = typeof photo.file === 'string' && path.basename(photo.file) === photo.file;
     if (!isPlainName || !existsSync(path.join(dataDir, 'images', photo.file))) {
       report(where, `файл images/${photo.file} не знайдено`);
+    }
+    if (!existsSync(path.join(dataDir, 'images', 'thumbs', thumbName(photo)))) {
+      report(where, `немає зменшеної копії images/thumbs/${thumbName(photo)}`);
     }
     if (!isText(photo.credit)) report(where, 'немає підпису credit');
   });
@@ -616,7 +622,19 @@ function copyImages(photos, clearFirst) {
   return photos.length;
 }
 
-function countsLine(data, inserted, imagesCopied) {
+// Копіює зменшені копії фото у <uploadDir>/seed/thumbs
+function copyThumbs(photos) {
+  mkdirSync(seedThumbDir, { recursive: true });
+  for (const photo of photos) {
+    copyFileSync(
+      path.join(dataDir, 'images', 'thumbs', thumbName(photo)),
+      path.join(seedThumbDir, thumbName(photo)),
+    );
+  }
+  return photos.length;
+}
+
+function countsLine(data, inserted, imagesCopied, thumbsCopied) {
   const published = data.recipes.filter((recipe) => statusOf(recipe) === 'PUBLISHED').length;
   const steps = data.recipes.reduce((sum, recipe) => sum + recipe.steps.length, 0);
   const lines = data.recipes.reduce((sum, recipe) => sum + recipe.ingredients.length, 0);
@@ -632,6 +650,7 @@ function countsLine(data, inserted, imagesCopied) {
     `списків покупок ${data.shoppingLists.length}`,
     `пунктів у списках ${inserted.shoppingItems}`,
     `зображень скопійовано ${imagesCopied}`,
+    `зменшених копій ${thumbsCopied}`,
   ].join(', ');
 }
 
@@ -649,7 +668,12 @@ async function main() {
   if (ifEmpty) {
     const userCount = await prisma.user.count();
     if (userCount > 0) {
-      console.log(`Seed: у базі вже є дані (користувачів: ${userCount}), наповнення пропущено`);
+      // Базу не змінюємо, але зменшені копії оновлюємо: база могла бути заповнена ще до того,
+      // як вони з’явилися, а API вже дає на них посилання для карток
+      const thumbsCopied = copyThumbs(data.photos);
+      console.log(
+        `Seed: у базі вже є дані (користувачів: ${userCount}), наповнення пропущено; зменшених копій фото оновлено ${thumbsCopied}`,
+      );
       return;
     }
   }
@@ -658,6 +682,7 @@ async function main() {
     data.users.map((user) => bcrypt.hash(user.password, BCRYPT_COST)),
   );
   const imagesCopied = copyImages(data.photos, !ifEmpty);
+  const thumbsCopied = copyThumbs(data.photos);
   // Усі зміни в базі – одна транзакція: за будь-якої помилки база лишається як була
   const inserted = await prisma.$transaction(
     async (tx) => {
@@ -667,7 +692,7 @@ async function main() {
     { timeout: 60_000 },
   );
   const mode = ifEmpty ? 'порожню базу заповнено' : 'базу очищено й заповнено заново';
-  console.log(`Seed: ${mode}: ${countsLine(data, inserted, imagesCopied)}`);
+  console.log(`Seed: ${mode}: ${countsLine(data, inserted, imagesCopied, thumbsCopied)}`);
 }
 
 main()
