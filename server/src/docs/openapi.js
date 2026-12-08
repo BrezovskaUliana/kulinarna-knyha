@@ -556,10 +556,17 @@ export const openapiSpec = {
               steps: { type: 'array', items: { $ref: '#/components/schemas/RecipeStep' } },
               nutrition: {
                 type: 'object',
-                required: ['total', 'perServing'],
+                required: ['total', 'perServing', 'unknown'],
                 properties: {
                   total: { $ref: '#/components/schemas/Nutrition' },
                   perServing: { $ref: '#/components/schemas/Nutrition' },
+                  unknown: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description:
+                      'Інгредієнти, які не вдалося перевести в грами (немає маси штуки чи густини): у total і perServing вони не враховані. Порожній масив, якщо враховано все',
+                    example: ['лавровий лист'],
+                  },
                 },
               },
               isFavorite: { type: 'boolean', description: 'Чи в обраному поточного користувача' },

@@ -1,5 +1,6 @@
 import { RECIPE_STATUS, ROLES } from '@cookbook/shared';
 import { prisma } from '../models/prisma.js';
+import { canEditRecipe, canViewRecipe } from '../models/recipe.model.js';
 import { ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
 import { slugify } from '../utils/slugify.js';
 import { removeUploadedImage } from './uploads.service.js';
@@ -91,16 +92,18 @@ function ingredientsData(ingredients) {
   }));
 }
 
-// Рецепт, який змінює чи видаляє user: це може лише автор або адміністратор
+// Рецепт, який змінює чи видаляє user: це може лише автор або адміністратор.
+// Чужий неопублікований рецепт дає 404, як і неіснуючий (так само, як сторінка рецепта):
+// відповідь 403 видала б, що рецепт з таким id існує. На чужий опублікований — 403.
 async function getEditableRecipe(id, user) {
   const recipe = await prisma.recipe.findUnique({
     where: { id },
-    select: { authorId: true, imageUrl: true },
+    select: { authorId: true, status: true, imageUrl: true },
   });
-  if (!recipe) {
+  if (!recipe || !canViewRecipe(recipe, user)) {
     throw new NotFoundError('Рецепт не знайдено');
   }
-  if (recipe.authorId !== user.id && user.role !== ROLES.ADMIN) {
+  if (!canEditRecipe(recipe, user)) {
     throw new ForbiddenError('Цю дію може виконати лише автор рецепта або адміністратор');
   }
   return recipe;

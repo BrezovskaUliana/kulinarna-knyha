@@ -5,6 +5,9 @@
   "exports": {
     ".": "./src/index.js"
   },
+  "sideEffects": [
+    "./src/schemas/common.js"
+  ],
   "scripts": {
     "test": "vitest run"
   },
