@@ -1,8 +1,14 @@
-# Образ для Hugging Face Spaces (SDK Docker): Node.js 22, SQLite у файлі, один контейнер.
-# Секрет JWT_SECRET в образ не потрапляє: його задають у налаштуваннях Space.
+# Образ застосунку: Node.js 22, SQLite у файлі, один контейнер (Hugging Face Spaces, SnapDeploy та інші хостинги Docker).
+# Секрет JWT_SECRET в образ не потрапляє: його задають у налаштуваннях хостингу.
 
 # ---------- Збирання: залежності, клієнт Prisma, клієнт React ----------
 FROM node:22.23.5-slim AS build
+# Prisma запускає рушій міграцій, якому потрібна бібліотека OpenSSL, а в образі slim її немає.
+# Ставимо її до npm ci: під час встановлення Prisma за версією OpenSSL обирає, який рушій завантажити
+RUN apt-get update -y \
+ && apt-get install -y --no-install-recommends openssl \
+ && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 ENV SCARF_ANALYTICS=false
@@ -20,6 +26,12 @@ RUN npm run db:generate -w server && npm run build -w client
 
 # ---------- Запуск ----------
 FROM node:22.23.5-slim
+
+# Prisma запускає рушій міграцій, якому потрібна бібліотека OpenSSL, а в образі slim її немає.
+# Ставимо її від root, до USER node і до npm ci: під час встановлення Prisma за версією OpenSSL обирає, який рушій завантажити
+RUN apt-get update -y \
+ && apt-get install -y --no-install-recommends openssl \
+ && rm -rf /var/lib/apt/lists/*
 
 # Hugging Face запускає контейнер від користувача з uid 1000; в образах node це користувач node
 USER node
