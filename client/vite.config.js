@@ -6,6 +6,8 @@ import tailwindcss from '@tailwindcss/vite';
 // Порт сервера беремо з кореневого .env; змінна PORT з оболонки має пріоритет.
 // Без PORT — 7860, як і на сервері (server/src/config/env.js)
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
+const formModules =
+  /node_modules[\\/](zod|react-hook-form|@hookform)[\\/]|[\\/]shared[\\/]src[\\/]schemas[\\/]/;
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, rootDir, '');
@@ -21,6 +23,27 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': serverUrl,
         '/uploads': serverUrl,
+      },
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          // Менше файлів — менше запитів на сторінку: кілька файлів замість десятка дрібних.
+          // index (точка входу), shared (спільне для сторінок), forms (zod і форми — лише
+          // сторінкам із формами)
+          codeSplitting: {
+            groups: [
+              { name: 'index', tags: ['$initial'], priority: 3 },
+              {
+                name: 'shared',
+                test: (id) => !formModules.test(id),
+                minShareCount: 2,
+                priority: 2,
+              },
+              { name: 'forms', test: formModules, minShareCount: 2, priority: 1 },
+            ],
+          },
+        },
       },
     },
     test: {

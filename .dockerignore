@@ -12,6 +12,5 @@ coverage
 playwright-report
 test-results
 lighthouse-reports
-deploy
 .DS_Store
 *.log

@@ -60,7 +60,13 @@ function RecipeThumb({ imageUrl }) {
   return (
     <span className="grid h-12 w-16 shrink-0 place-items-center overflow-hidden rounded-tag border-[2.5px] border-ink bg-white bg-[radial-gradient(rgb(18_18_18/0.14)_1.5px,transparent_1.6px)] bg-size-[10px_10px]">
       {imageUrl ? (
-        <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover" />
+        <img
+          src={imageUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+        />
       ) : (
         <Icon name="chef" className="size-7" />
       )}

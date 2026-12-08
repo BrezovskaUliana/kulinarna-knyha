@@ -144,6 +144,7 @@ export default function PhotoUpload({ id, value = null, onChange, onUploadingCha
                 <img
                   src={value}
                   alt="Фото страви"
+                  decoding="async"
                   className="block aspect-[4/3] w-full rounded-[6px] border-[2.5px] border-ink bg-paper object-cover"
                 />
               </div>

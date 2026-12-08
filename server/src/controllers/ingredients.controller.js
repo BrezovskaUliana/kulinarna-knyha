@@ -3,8 +3,9 @@ import { parseId } from '../utils/parseId.js';
 import { parsePagination } from '../utils/pagination.js';
 
 export async function list(req, res) {
-  const { q, group } = req.query;
-  res.json(await ingredientsService.listIngredients({ q, group, ...parsePagination(req.query) }));
+  const { q, group, names, ids } = req.query;
+  const filters = { q, group, names, ids, ...parsePagination(req.query) };
+  res.json(await ingredientsService.listIngredients(filters));
 }
 
 export async function get(req, res) {

@@ -1,4 +1,4 @@
-import { getIngredients } from '../../services/ingredients.js';
+import { getIngredientsByNames } from '../../services/ingredients.js';
 
 // Магніти холодильника на головній: назва продукту в довіднику, короткий підпис, колір і нахил
 // увімкненого магніта. Нахил не більший за 2°, щоб підпис легко читався. Перші шість продуктів
@@ -19,16 +19,15 @@ export const MAGNETS = [
   { name: 'філе куряче', label: 'куряче філе', tone: 'bg-apricot', tilt: -2 },
 ];
 
-// id кожного продукту з довідника: усі запити йдуть паралельно й скасовуються одним сигналом.
-// Пошук повертає й схожі назви («цукор ванільний»), тому беремо точний збіг без урахування
-// регістру; продукту, якого в довіднику немає, на холодильнику просто не буде
+// id кожного продукту з довідника — одним запитом за точними назвами, спільним для головної
+// й «Що приготувати». Назву магніта зіставляємо з відповіддю без урахування регістру;
+// продукту, якого в довіднику немає, на холодильнику просто не буде
 export async function loadMagnets(signal) {
-  const pages = await Promise.all(
-    MAGNETS.map((magnet) => getIngredients({ q: magnet.name, limit: 10 }, { signal })),
-  );
-  return MAGNETS.flatMap((magnet, index) => {
+  const names = MAGNETS.map((magnet) => magnet.name);
+  const { items } = await getIngredientsByNames(names, { signal });
+  return MAGNETS.flatMap((magnet) => {
     const wanted = magnet.name.toLocaleLowerCase('uk');
-    const found = pages[index].items.find((item) => item.name.toLocaleLowerCase('uk') === wanted);
+    const found = items.find((item) => item.name.toLocaleLowerCase('uk') === wanted);
     return found ? [{ ...magnet, id: found.id }] : [];
   });
 }

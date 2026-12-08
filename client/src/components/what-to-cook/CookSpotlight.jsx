@@ -35,13 +35,14 @@ function BestMatchRow({ match }) {
     <div
       className={`${ROW} animate-match [transition:translate_.25s_var(--ease-spring),box-shadow_.2s] hover:-translate-[3px] hover:shadow-[9px_9px_0_var(--color-ink)] has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ink`}
     >
-      {/* Рядок на першому екрані або поруч, тож фото вантажимо одразу, без loading="lazy" */}
+      {/* Рядок з'являється після запиту й може бути нижче першого екрана, тож фото вантажимо ліниво */}
       {recipe.imageUrl && !photoFailed ? (
         <img
           src={recipe.imageUrl}
           alt=""
           width={272}
           height={272}
+          loading="lazy"
           decoding="async"
           onError={() => setPhotoFailed(true)}
           className={`${PHOTO} object-cover`}

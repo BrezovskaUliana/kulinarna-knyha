@@ -1227,6 +1227,20 @@ export const openapiSpec = {
             description: 'Код групи продуктів; невідомий код дає 400',
             schema: { $ref: '#/components/schemas/ProductGroup' },
           },
+          {
+            name: 'names',
+            in: 'query',
+            description:
+              'Точні назви інгредієнтів через кому, від 1 до 48, без урахування регістру; разом із limit=48 усі знайдені приходять однією сторінкою',
+            schema: { type: 'string' },
+          },
+          {
+            name: 'ids',
+            in: 'query',
+            description:
+              'Додатні цілі id інгредієнтів через кому, від 1 до 48; разом із limit=48 усі знайдені приходять однією сторінкою',
+            schema: { type: 'string' },
+          },
           { $ref: '#/components/parameters/Page' },
           { $ref: '#/components/parameters/Limit' },
         ],

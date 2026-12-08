@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4385;
+// Порт можна змінити, щоб набір тестів працював поруч з іншим запущеним стендом
+const PORT = Number(process.env.E2E_PORT) || 4385;
 const BASE_URL = `http://localhost:${PORT}`;
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 375, height: 812 };
