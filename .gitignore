@@ -8,5 +8,6 @@ playwright-report/
 test-results/
 coverage/
 lighthouse-reports/
+perf-results/
 .DS_Store
 *.log

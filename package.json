@@ -15,6 +15,9 @@
     "start": "npm run start -w server",
     "dev": "node scripts/setup-env.js && concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "perf:lighthouse": "node scripts/perf/lighthouse.js",
+    "perf:load": "node scripts/perf/load.js",
     "seed": "npm run db:seed -w server",
     "lint": "eslint .",
     "format": "prettier --write ."
