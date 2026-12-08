@@ -1,27 +1,42 @@
-import { RotateCcw, TriangleExclamationPoint } from 'lucide-react';
+import { Steam } from '../decor/Doodles.jsx';
+import Tape from '../decor/Tape.jsx';
+import Icon from '../icons/Icon.jsx';
 import Button from './Button.jsx';
 
-// Стан помилки на місці вмісту; `onRetry` додає кнопку повтору, `action` — довільну дію
+// Стан помилки на місці вмісту: та сама картка-наліпка, що й порожній стан, але з кораловою
+// тінню й «пригорілим» малюнком (вогник і дим). `onRetry` додає кнопку повтору,
+// `action` — довільну дію. Програма зчитування одразу оголошує заголовок і повідомлення
 export default function ErrorState({
   title = 'Щось пішло не так',
   message = 'Не вдалося завантажити дані. Перевірте з’єднання та спробуйте ще раз.',
   onRetry,
   action,
+  headingLevel = 2,
+  className = '',
 }) {
+  const Heading = `h${headingLevel}`;
+
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center rounded-3xl bg-surface px-6 py-12 text-center shadow-card ring-1 ring-line sm:px-10">
-      <span className="mb-5 grid size-16 place-items-center rounded-full bg-danger-soft text-danger-strong">
-        <TriangleExclamationPoint className="size-7" strokeWidth={1.75} />
-      </span>
+    <div
+      style={{ '--tilt': '1deg' }}
+      className={`tilt relative mx-auto flex max-w-xl flex-col items-center rounded-card border-3 border-ink bg-white px-6 pt-14 pb-10 text-center shadow-md shadow-coral sm:px-10 ${className}`}
+    >
+      <Tape tone="pink" className="-top-4 right-10 rotate-6" />
+      <div
+        aria-hidden="true"
+        className="relative grid size-24 rotate-6 place-items-center rounded-full border-3 border-ink bg-coral shadow-sm"
+      >
+        <Steam className="absolute -top-10 left-1/2 h-9 w-12 -translate-x-1/2 text-ink" />
+        <Icon name="flame" className="size-12" />
+      </div>
       <div role="alert">
-        <h2 className="text-2xl">{title}</h2>
-        <p className="mt-2 text-ink-soft">{message}</p>
+        <Heading className="mt-6 text-[1.6rem] max-sm:text-[1.35rem]">{title}</Heading>
+        <p className="mt-2 max-w-md text-ink-soft">{message}</p>
       </div>
       {(onRetry || action) && (
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {onRetry && (
-            <Button variant="secondary" onClick={onRetry}>
-              <RotateCcw className="size-4" />
+            <Button variant="default" icon="arrow" onClick={onRetry}>
               Спробувати ще раз
             </Button>
           )}

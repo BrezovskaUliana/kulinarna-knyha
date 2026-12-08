@@ -1,12 +1,13 @@
 import { useId, useState } from 'react';
-import { Star } from 'lucide-react';
+import Icon from '../icons/Icon.jsx';
 import { pluralize } from '../../utils/format.js';
 
 const STARS = [1, 2, 3, 4, 5];
 const HINTS = ['', 'Не сподобалось', 'Так собі', 'Непогано', 'Смачно', 'Неймовірно смачно'];
 
 // Вибір оцінки: п’ять прихованих радіокнопок з одним name, кожна з видимою зіркою.
-// Стрілки клавіатури браузер обробляє сам, бо це звичайна група радіокнопок
+// Стрілки клавіатури браузер обробляє сам, бо це звичайна група радіокнопок.
+// Кожна зірка — коло 44×44px; під курсором вона підстрибує, а в фокусі має рамку
 export default function RatingInput({
   value = 0,
   onChange,
@@ -21,16 +22,16 @@ export default function RatingInput({
 
   return (
     <div role="radiogroup" aria-labelledby={`${id}-label`} aria-disabled={disabled || undefined}>
-      <span id={`${id}-label`} className="block text-sm font-semibold text-ink">
+      <span id={`${id}-label`} className="block text-[0.95rem] leading-snug font-bold text-ink">
         {label}
       </span>
       <div className="mt-1 flex flex-wrap items-center gap-x-3">
-        <div className="-ml-1 flex" onMouseLeave={() => setHovered(0)}>
+        <div className="-ml-1.5 flex" onMouseLeave={() => setHovered(0)}>
           {STARS.map((star) => (
             <label
               key={star}
               onMouseEnter={() => setHovered(disabled ? 0 : star)}
-              className="cursor-pointer rounded-lg p-1 has-disabled:cursor-not-allowed has-disabled:opacity-55 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ink"
+              className="group/star grid size-11 cursor-pointer place-items-center rounded-full has-disabled:cursor-not-allowed has-disabled:opacity-50 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-ink"
             >
               <input
                 type="radio"
@@ -41,9 +42,9 @@ export default function RatingInput({
                 onChange={() => onChange(star)}
                 className="sr-only"
               />
-              <Star
-                strokeWidth={1.5}
-                className={`size-7 transition-colors ${star <= shown ? 'fill-saffron text-saffron' : 'text-line-strong'}`}
+              <Icon
+                name="star"
+                className={`size-8 text-ink transition-colors ${star <= shown ? 'fill-lemon' : 'fill-white'} ${disabled ? '' : 'group-hover/star:animate-hop'}`}
               />
               <span className="sr-only">
                 {star} {pluralize(star, ['зірка', 'зірки', 'зірок'])}
@@ -51,7 +52,8 @@ export default function RatingInput({
             </label>
           ))}
         </div>
-        <span aria-hidden="true" className="text-sm font-medium text-muted">
+        {/* Рукописна нотатка до вибраної (або наведеної) оцінки */}
+        <span aria-hidden="true" className="font-hand text-2xl leading-none font-bold text-ink">
           {HINTS[shown]}
         </span>
       </div>

@@ -28,7 +28,7 @@ export default function TextArea({
           rows={rows}
           {...rest}
           {...fieldProps}
-          className={`resize-y py-2.5 leading-relaxed ${fieldClass(error)}`}
+          className={`resize-y py-3 leading-relaxed ${fieldClass(error)}`}
         />
       )}
     </FormField>

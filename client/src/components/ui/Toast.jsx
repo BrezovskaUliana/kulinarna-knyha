@@ -1,16 +1,33 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { CircleExclamationPoint, CircleCheck, Info, X } from 'lucide-react';
+import Icon from '../icons/Icon.jsx';
 
 const ToastContext = createContext(null);
 
 const AUTO_DISMISS_MS = 5000;
 const MAX_TOASTS = 4;
-const ICONS = { success: CircleCheck, error: CircleExclamationPoint, info: Info };
-const ICON_COLORS = {
-  success: 'text-sage-soft',
-  error: 'text-danger-soft',
-  info: 'text-saffron-soft',
+
+// Наліпка-сповіщення: успіх — лайм, інформація — лимон, помилка — корал; текст завжди чорний
+const TONES = {
+  success: 'bg-lime',
+  info: 'bg-lemon',
+  error: 'bg-coral',
 };
+
+// Значок у білому кружечку: галочка, зірочка або знак оклику (хрестик лишаємо кнопці закриття)
+function ToastBadge({ type }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-9 shrink-0 place-items-center rounded-full border-[2.5px] border-ink bg-white"
+    >
+      {type === 'success' && <Icon name="check" className="size-5" />}
+      {type === 'info' && (
+        <Icon name="sparkle" className="size-5 fill-lemon stroke-ink stroke-[1.6px]" />
+      )}
+      {type === 'error' && <span className="font-display text-lg leading-none font-black">!</span>}
+    </span>
+  );
+}
 
 let lastId = 0;
 
@@ -40,27 +57,29 @@ export function ToastProvider({ children }) {
     };
   }, [dismiss]);
 
+  // Наліпка виїжджає знизу й лишається нахиленою на −1° (анімація toast)
   function renderToast(toast) {
-    const Icon = ICONS[toast.type];
-    // Кільце кольору паперу (40 %) відділяє темну картку від темного підвалу,
-    // а на світлому тлі його не видно
     return (
       <div
         key={toast.id}
-        className="surface-ink pointer-events-auto flex w-full items-start gap-3 rounded-2xl px-4 py-3.5 shadow-pop ring-1 ring-paper/40 motion-safe:animate-toast-in sm:w-96"
+        className={`pointer-events-auto flex w-full animate-toast items-center gap-3 rounded-tile border-3 border-ink py-2.5 pr-2 pl-3 text-ink shadow-md sm:w-96 ${TONES[toast.type]}`}
       >
-        <Icon className={`mt-0.5 size-5 shrink-0 ${ICON_COLORS[toast.type]}`} />
-        <div className="min-w-0 flex-1 text-sm leading-relaxed">
-          {toast.title && <p className="font-semibold">{toast.title}</p>}
-          <p className={toast.title ? 'text-cream-muted' : undefined}>{toast.message}</p>
+        <ToastBadge type={toast.type} />
+        <div className="min-w-0 flex-1 py-1 text-base leading-[1.35] font-bold">
+          {toast.title && (
+            <p className="font-display text-[0.95rem] leading-tight font-extrabold">
+              {toast.title}
+            </p>
+          )}
+          <p className={toast.title ? 'font-semibold' : undefined}>{toast.message}</p>
         </div>
         <button
           type="button"
           onClick={() => dismiss(toast.id)}
           aria-label="Закрити сповіщення"
-          className="-my-1 -mr-1.5 grid size-8 shrink-0 place-items-center rounded-full text-cream-muted transition-colors hover:bg-white/10 hover:text-paper"
+          className="grid size-11 shrink-0 place-items-center self-start rounded-full border-[2.5px] border-transparent transition-colors hover:border-ink hover:bg-white"
         >
-          <X className="size-4" />
+          <Icon name="close" className="size-4" />
         </button>
       </div>
     );

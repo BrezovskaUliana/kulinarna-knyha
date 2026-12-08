@@ -1,12 +1,17 @@
+import Sticker from '../decor/Sticker.jsx';
+
 // Перше посилання на сторінці: з клавіатури можна одразу перейти до вмісту, минаючи меню.
-// Сховане, поки не отримає фокус: тоді одразу з’являється вгорі ліворуч над шапкою
+// Лимонна наліпка чекає над краєм екрана й, отримавши фокус, з’являється вгорі ліворуч
+// над шапкою. Клас skip-link ховає її під час друку
 export default function SkipLink() {
   return (
-    <a
+    <Sticker
+      as="a"
       href="#main"
-      className="skip-link sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-paper focus:shadow-pop"
+      rotate={-2}
+      className="skip-link fixed -top-24 left-4 z-[200] min-h-11 no-underline focus:top-4"
     >
       Перейти до основного вмісту
-    </a>
+    </Sticker>
   );
 }

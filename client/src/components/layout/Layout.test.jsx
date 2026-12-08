@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { AuthProvider } from '../../context/AuthContext.jsx';
+import { FavoritesProvider } from '../../context/FavoritesContext.jsx';
 import { ShoppingDraftProvider } from '../../context/ShoppingDraftContext.jsx';
 import { ToastProvider } from '../ui/Toast.jsx';
 import Layout from './Layout.jsx';
@@ -22,11 +23,13 @@ describe('Layout', () => {
         <AuthProvider>
           <ShoppingDraftProvider>
             <ToastProvider>
-              <Routes>
-                <Route element={<Layout />}>
-                  <Route path="recipes" element={<BrokenPage />} />
-                </Route>
-              </Routes>
+              <FavoritesProvider>
+                <Routes>
+                  <Route element={<Layout />}>
+                    <Route path="recipes" element={<BrokenPage />} />
+                  </Route>
+                </Routes>
+              </FavoritesProvider>
             </ToastProvider>
           </ShoppingDraftProvider>
         </AuthProvider>
@@ -53,12 +56,14 @@ describe('Layout', () => {
         <AuthProvider>
           <ShoppingDraftProvider>
             <ToastProvider>
-              <Routes>
-                <Route element={<Layout />}>
-                  <Route index element={<h1>Головна</h1>} />
-                  <Route path="recipes" element={<CatalogPage />} />
-                </Route>
-              </Routes>
+              <FavoritesProvider>
+                <Routes>
+                  <Route element={<Layout />}>
+                    <Route index element={<h1>Головна</h1>} />
+                    <Route path="recipes" element={<CatalogPage />} />
+                  </Route>
+                </Routes>
+              </FavoritesProvider>
             </ToastProvider>
           </ShoppingDraftProvider>
         </AuthProvider>

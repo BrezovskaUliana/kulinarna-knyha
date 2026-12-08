@@ -26,7 +26,11 @@ export default function ProtectedRoute({ roles, children }) {
         <ErrorState
           title="Доступ заборонено"
           message="У вас недостатньо прав для перегляду цієї сторінки."
-          action={<Button to="/">На головну</Button>}
+          action={
+            <Button variant="primary" iconAfter="arrow" to="/">
+              На головну
+            </Button>
+          }
         />
       </div>
     );

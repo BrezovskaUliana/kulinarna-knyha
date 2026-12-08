@@ -3,7 +3,7 @@ import { CircleExclamationPoint } from 'lucide-react';
 
 // Обгортка поля форми: підпис, позначка обов’язковості, підказка й помилка.
 // Дочірній елемент — функція, яка отримує атрибути для самого поля (id, aria-describedby, aria-invalid).
-// `inline` — підпис праворуч від поля (для прапорця)
+// `inline` — підпис праворуч від поля (для прапорця); `labelClassName` — додаткові класи тексту підпису
 export default function FormField({
   id,
   label,
@@ -11,6 +11,7 @@ export default function FormField({
   error,
   required = false,
   inline = false,
+  labelClassName = '',
   className = '',
   children,
 }) {
@@ -26,44 +27,61 @@ export default function FormField({
     'aria-required': required || undefined,
   };
 
-  const labelNode = (
-    <label
-      htmlFor={fieldId}
-      className={inline ? 'text-[0.9375rem] text-ink' : 'text-sm font-semibold text-ink'}
-    >
+  const labelText = (
+    <>
       {label}
       {required && (
-        <span aria-hidden="true" className="ml-0.5 text-primary-strong">
+        <span aria-hidden="true" className="ml-0.5">
           *
         </span>
       )}
-    </label>
+    </>
   );
+
+  // Підказку й помилку прапорця вирівнюємо під текстом підпису: квадрат 26px + проміжок 12px
+  const indent = inline ? 'pl-[38px]' : '';
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       {inline ? (
-        <div className="flex items-start gap-3">
+        // Підпис обгортає прапорець, тож увесь рядок (щонайменше 44px заввишки) — одна зона
+        // натискання. Поле стоїть у першій колонці сітки, текст підпису — у другій
+        <label
+          htmlFor={fieldId}
+          className="grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 text-ink has-disabled:cursor-not-allowed"
+        >
           {children(fieldProps)}
-          {labelNode}
-        </div>
+          <span
+            className={`col-start-2 row-start-1 text-[1.03rem] leading-[1.3] font-[650] ${labelClassName}`}
+          >
+            {labelText}
+          </span>
+        </label>
       ) : (
         <>
-          {labelNode}
+          <label
+            htmlFor={fieldId}
+            className={`text-[0.95rem] leading-snug font-bold text-ink ${labelClassName}`}
+          >
+            {labelText}
+          </label>
           {children(fieldProps)}
         </>
       )}
       {hint && (
-        <p id={hintId} className={`text-[0.8125rem] text-muted ${inline ? 'pl-8' : ''}`}>
+        <p id={hintId} className={`text-sm text-ink-soft ${indent}`}>
           {hint}
         </p>
       )}
       {error && (
         <p
           id={errorId}
-          className={`flex items-start gap-1.5 text-[0.8125rem] font-medium text-danger-strong ${inline ? 'pl-8' : ''}`}
+          className={`flex items-start gap-1.5 text-sm font-semibold text-ink ${indent}`}
         >
-          <CircleExclamationPoint className="mt-0.5 size-3.5 shrink-0" />
+          <CircleExclamationPoint
+            strokeWidth={2.5}
+            className="mt-px size-4 shrink-0 fill-coral text-ink"
+          />
           {error}
         </p>
       )}

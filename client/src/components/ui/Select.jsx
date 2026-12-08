@@ -30,7 +30,7 @@ export default function Select({
             ref={ref}
             {...rest}
             {...fieldProps}
-            className={`h-11 cursor-pointer appearance-none pr-10 ${fieldClass(error)}`}
+            className={`cursor-pointer appearance-none pr-12 ${fieldClass(error)}`}
           >
             {placeholder !== undefined && <option value="">{placeholder}</option>}
             {options.map((option) => (
@@ -39,7 +39,10 @@ export default function Select({
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink-soft" />
+          <ChevronDown
+            strokeWidth={2.5}
+            className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-ink"
+          />
         </div>
       )}
     </FormField>
