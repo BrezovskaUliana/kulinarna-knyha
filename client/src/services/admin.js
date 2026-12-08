@@ -1,7 +1,7 @@
 import { api } from './api.js';
 
-export const getAdminRecipes = ({ status } = {}, options) =>
-  api.get('/admin/recipes', { status }, options);
+export const getAdminRecipes = ({ status, page } = {}, options) =>
+  api.get('/admin/recipes', { status, page }, options);
 
 export const setRecipeStatus = (id, { status, reason }) =>
   api.patch(`/admin/recipes/${id}/status`, { status, reason });
