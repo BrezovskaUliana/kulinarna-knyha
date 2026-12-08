@@ -6,19 +6,28 @@
   }
 
   /* Без заливок і фонових візерунків (клітинка, горошок, скатертина й смужки — теж фон,
-     їх прибирає background), без тіней, анімацій, переходів і нахилів */
+     їх прибирає background), без тіней, анімацій, переходів і нахилів. Закреслення
+     купленого й інші лінії тексту теж чорні */
   *,
   ::before,
   ::after {
     background: transparent !important;
     color: #000 !important;
+    text-decoration-color: #000 !important;
     box-shadow: none !important;
     text-shadow: none !important;
     animation: none !important;
     transition: none !important;
+    transform: none !important;
+  }
+
+  /* rotate і scale — окремим правилом: мініфікатор CSS (lightningcss) викидає їх із правила,
+     де є transform, і картки та фото лишалися б нахиленими на папері */
+  :where(*),
+  ::before,
+  ::after {
     rotate: none !important;
     scale: none !important;
-    transform: none !important;
   }
 
   html,

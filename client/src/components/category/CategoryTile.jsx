@@ -3,20 +3,7 @@ import { Sparkle } from '../decor/Doodles.jsx';
 import CategoryIcon from '../icons/CategoryIcon.jsx';
 import Icon from '../icons/Icon.jsx';
 import { pluralize } from '../../utils/format.js';
-
-// Колір плитки за slug категорії; нова категорія, якої тут немає, бере колір палітри за порядком
-const FILLS = {
-  snidanky: 'bg-lemon',
-  'pershi-stravy': 'bg-tangerine',
-  'osnovni-stravy': 'bg-sky',
-  'stravy-z-ryby': 'bg-lilac',
-  salaty: 'bg-lime',
-  zakusky: 'bg-mint',
-  vypichka: 'bg-apricot',
-  deserty: 'bg-pink',
-  napoi: 'bg-coral',
-};
-const PALETTE = Object.values(FILLS);
+import { categoryFill } from './categoryFill.js';
 
 // Нахил плиток за порядком, як у дизайні
 const TILTS = [-2, 1.5, -1, 2, -1.5, 1, -2, 1.5, -1];
@@ -45,7 +32,7 @@ function tiltStyle(index) {
 // Плитка-наліпка категорії на головній: малюнок у білому кружечку, назва й кількість рецептів.
 // Веде в каталог, відфільтрований за цією категорією
 export default function CategoryTile({ category, index }) {
-  const fill = FILLS[category.slug] ?? PALETTE[index % PALETTE.length];
+  const fill = categoryFill(category.slug, index);
   const count = category.recipeCount;
 
   return (

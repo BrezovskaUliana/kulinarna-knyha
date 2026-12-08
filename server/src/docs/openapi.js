@@ -1099,15 +1099,30 @@ export const openapiSpec = {
       get: {
         tags: ['Автентифікація'],
         summary: 'Поточний користувач',
-        security: [{ cookieAuth: [] }],
+        description:
+          'Для гостя й для недійсного чи простроченого токена — 200 і { "user": null }, а недійсна cookie token видаляється.',
+        security: [{}, { cookieAuth: [] }],
         responses: {
           200: {
-            description: 'Користувач, який увійшов',
+            description: 'Користувач, який увійшов, або null для гостя',
+            headers: {
+              'Set-Cookie': {
+                description: 'Лише для недійсного токена: порожня cookie token, яка видаляє його',
+                schema: { type: 'string' },
+              },
+            },
             content: {
-              'application/json': { schema: { $ref: '#/components/schemas/UserResponse' } },
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['user'],
+                  properties: {
+                    user: { oneOf: [{ $ref: '#/components/schemas/User' }, { type: 'null' }] },
+                  },
+                },
+              },
             },
           },
-          401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Blocked' },
         },
       },

@@ -8,8 +8,9 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const initialCheck = useRef(null);
 
-  // Перша перевірка сесії: будь-яка помилка означає, що користувач — гість. `catch` стоїть окремо,
-  // щоб перехопити й збій у самому `then` (наприклад, відповідь без тіла, де `body` — null)
+  // Перша перевірка сесії: гостю сервер відповідає { user: null }, і будь-яка помилка (401, немає
+  // мережі) теж означає гостя. `catch` стоїть окремо, щоб перехопити й збій у самому `then`
+  // (наприклад, відповідь без тіла, де `body` — null)
   useEffect(() => {
     const controller = new AbortController();
     initialCheck.current = controller;

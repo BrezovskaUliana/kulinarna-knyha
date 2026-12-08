@@ -7,6 +7,7 @@ import { FavoritesProvider } from '../../context/FavoritesContext.jsx';
 import { ShoppingDraftProvider } from '../../context/ShoppingDraftContext.jsx';
 import { ToastProvider } from '../ui/Toast.jsx';
 import Layout from './Layout.jsx';
+import UserMenu from './UserMenu.jsx';
 
 describe('Layout', () => {
   it('keeps the header and shows an error message when the page code fails to load', async () => {
@@ -77,5 +78,14 @@ describe('Layout', () => {
 
     await act(async () => deliverCatalog({ default: () => <h1>Каталог рецептів</h1> }));
     expect(screen.getByRole('heading', { name: 'Каталог рецептів' })).toBeInTheDocument();
+  });
+});
+
+describe('UserMenu', () => {
+  it('starts the button name with the name shown on the button', () => {
+    const olia = { id: 1, name: 'Оля', email: 'olia@example.com', role: 'USER' };
+    render(<UserMenu user={olia} onLogout={() => {}} />, { wrapper: MemoryRouter });
+
+    expect(screen.getByRole('button', { name: 'Оля, меню користувача' })).toBeInTheDocument();
   });
 });
