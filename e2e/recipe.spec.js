@@ -37,6 +37,15 @@ test('a signed-in user adds a recipe to favourites and finds it on the favourite
   await page.goto('/favorites');
   await expect(page.getByRole('heading', { level: 1, name: 'Обране' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Сирники', exact: true })).toBeVisible();
+
+  // Деруни додано в обране поза застосунком: при наступному вході сторінка звіряється з сервером
+  const deruny = await (await page.request.get('/api/recipes/deruny')).json();
+  expect((await page.request.post(`/api/favorites/${deruny.id}`)).status()).toBe(201);
+  const nav = page.getByRole('banner').getByRole('navigation', { name: 'Основна навігація' });
+  await nav.getByRole('link', { name: /^Каталог/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Каталог рецептів' })).toBeVisible();
+  await nav.getByRole('link', { name: /^Обране/ }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Деруни', exact: true })).toBeVisible();
 });
 
 test('a signed-in user rates a recipe and sees the saved rating after a reload', async ({

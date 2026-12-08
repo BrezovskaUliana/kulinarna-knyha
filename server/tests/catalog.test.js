@@ -86,6 +86,18 @@ describe('ingredients', () => {
     const byText = await request(app).get('/api/ingredients').query({ q: 'ІЗ' });
     expect(byText.body.items.map((i) => i.name)).toEqual(['ізюм']);
     expect(byText.body.total).toBe(1);
+
+    const byNames = await request(app)
+      .get('/api/ingredients')
+      .query({ names: 'ЯБЛУКО,Цибуля,банан' });
+    expect(byNames.body.items.map((i) => i.name)).toEqual(['цибуля', 'яблуко']);
+
+    const fruitIds = byGroup.body.items.map((i) => i.id).join(',');
+    const byIds = await request(app).get('/api/ingredients').query({ ids: fruitIds });
+    expect(byIds.body.items.map((i) => i.name)).toEqual(['ізюм', 'яблуко']);
+
+    const invalid = await request(app).get('/api/ingredients?ids=1,abc');
+    expect([invalid.status, invalid.body.error.code]).toEqual([400, 'BAD_REQUEST']);
   });
 
   it('creates an ingredient, edits it and shows the change by id', async () => {

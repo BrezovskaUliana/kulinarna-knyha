@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { loadMagnets } from '../home/FridgeMagnets.js';
 import { useAsync } from '../../hooks/useAsync.js';
-import { getIngredient } from '../../services/ingredients.js';
+import { getIngredientsByIds } from '../../services/ingredients.js';
 
 // Кольори й нахили магнітів, доданих понад стартовий набір: колір за номером магніта,
 // нахил по черзі в різні боки й не більший за 2°, щоб підпис легко читався
@@ -38,32 +38,32 @@ export function useFridgeMagnets(have, onMissing) {
   const ready = !starters.loading && !starters.error;
   const unknownKey = ready ? have.filter((id) => !knownIds.includes(id)).join(',') : '';
 
-  // Назви невідомих продуктів — паралельними запитами, які скасовуються, коли набір невідомих
+  // Назви невідомих продуктів — одним запитом за id, який скасовується, коли набір невідомих
   // змінився або сторінку закрили. Набір, що вже не завантажився, повторюємо лише на прохання
   useEffect(() => {
     if (unknownKey === '' || unknownKey === failedKey) return;
     const controller = new AbortController();
     const ids = unknownKey.split(',').map(Number);
 
-    Promise.allSettled(ids.map((id) => getIngredient(id, { signal: controller.signal }))).then(
-      (results) => {
+    getIngredientsByIds(ids, { signal: controller.signal }).then(
+      (items) => {
         if (controller.signal.aborted) return;
-        const looked = [];
-        const failed = [];
-        results.forEach((result, index) => {
-          const id = ids[index];
-          if (result.status === 'fulfilled') looked.push({ id, name: result.value.name });
-          else if (result.reason?.status === 404) looked.push({ id, name: null });
-          else failed.push(id);
-        });
-        // Поки йшли запити, продукт могли вже додати пошуком — двічі його не записуємо
+        // id, якого немає у відповіді, немає й у довіднику
+        const looked = ids.map((id) => ({
+          id,
+          name: items.find((item) => item.id === id)?.name ?? null,
+        }));
+        // Поки йшов запит, продукт могли вже додати пошуком — двічі його не записуємо
         setExtras((previous) => [
           ...previous,
           ...looked.filter((product) => !previous.some((item) => item.id === product.id)),
         ]);
-        setFailedKey(failed.join(','));
+        setFailedKey('');
         const missing = looked.filter((product) => product.name === null);
         if (missing.length > 0) reportMissing(missing.map((product) => product.id));
+      },
+      () => {
+        if (!controller.signal.aborted) setFailedKey(unknownKey);
       },
     );
 

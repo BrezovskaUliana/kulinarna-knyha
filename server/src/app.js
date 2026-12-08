@@ -14,13 +14,50 @@ import { notFound } from './middleware/notFound.js';
 import routes from './routes/index.js';
 
 // Зібраний клієнт (npm run build) сервер віддає сам у режимі production
-const clientDist = fileURLToPath(new URL('../../client/dist', import.meta.url));
-const clientIndex = path.join(clientDist, 'index.html');
+const defaultClientDist = fileURLToPath(new URL('../../client/dist', import.meta.url));
+
+// Значення Cache-Control. no-cache не забороняє кеш, а змушує браузер щоразу перепитувати
+// сервер; якщо файл не змінився, сервер відповідає коротким 304 без вмісту.
+const CACHE_REVALIDATE = 'no-cache';
+const CACHE_ONE_DAY = 'public, max-age=86400';
+const CACHE_ONE_YEAR = 'public, max-age=31536000, immutable';
+
+// Кеш файлів зібраного клієнта. express.static викликає цю функцію лише для знайденого
+// файлу, тож відповідь 404 довгого кешу не отримує.
+function clientCacheHeaders(clientDist) {
+  return (res, filePath) => {
+    const file = path.relative(clientDist, filePath);
+    if (file === 'index.html') {
+      // index.html посилається на файли поточного релізу, тому браузер перевіряє його щоразу
+      res.setHeader('Cache-Control', CACHE_REVALIDATE);
+    } else if (file.startsWith(`assets${path.sep}`)) {
+      // Vite додає до імен файлів у assets/ хеш вмісту: новий вміст отримує нове ім’я,
+      // тож файл за старою адресою ніколи не змінюється (immutable)
+      res.setHeader('Cache-Control', CACHE_ONE_YEAR);
+    } else {
+      res.setHeader('Cache-Control', CACHE_ONE_DAY);
+    }
+  };
+}
+
+// Кеш завантажених зображень
+function uploadCacheHeaders(res, filePath) {
+  if (path.relative(env.uploadDir, filePath).startsWith(`seed${path.sep}`)) {
+    // Фото з початкових даних (seed/<slug>.jpg) новий реліз може замінити під тим самим
+    // ім’ям, тому браузер тримає їх лише добу
+    res.setHeader('Cache-Control', CACHE_ONE_DAY);
+  } else {
+    // Фото користувача має випадкове ім’я (UUID) і ніколи не перезаписується (immutable)
+    res.setHeader('Cache-Control', CACHE_ONE_YEAR);
+  }
+}
 
 // Створює застосунок Express без запуску сервера: index.js запускає його на порту,
-// а тести надсилають запити напряму через supertest
-export function createApp() {
+// а тести надсилають запити напряму через supertest. Параметри потрібні тестам: clientDist —
+// папка зібраного клієнта, serveClient — чи віддавати його (типово лише в production).
+export function createApp({ clientDist = defaultClientDist, serveClient = env.isProduction } = {}) {
   const app = express();
+  const clientIndex = path.join(clientDist, 'index.html');
 
   // За проксі хостингу IP клієнта береться з заголовка X-Forwarded-For (див. env.trustProxy)
   if (env.trustProxy > 0) {
@@ -31,8 +68,6 @@ export function createApp() {
   // зображення й шрифти лише з цього ж сайту, тож впроваджений чужий скрипт не виконається.
   app.use(
     helmet({
-      // X-Frame-Options не вміє дозволити конкретний сайт; його замінює frame-ancestors нижче
-      xFrameOptions: false,
       contentSecurityPolicy: {
         useDefaults: false,
         directives: {
@@ -50,9 +85,8 @@ export function createApp() {
           objectSrc: ["'none'"],
           baseUri: ["'self'"],
           formAction: ["'self'"],
-          // Вбудувати сайт в iframe можуть лише він сам і сторінка Space на Hugging Face,
-          // де розміщено демо (захист від clickjacking)
-          frameAncestors: ["'self'", 'https://huggingface.co'],
+          // Вбудувати сайт в iframe може лише він сам (захист від clickjacking)
+          frameAncestors: ["'self'"],
           // upgrade-insecure-requests навмисно немає: застосунок працює і через
           // http://localhost (захист, e2e-тести), а Safari/WebKit переводить на https
           // навіть запити до localhost. На HTTPS-хостингу всі адреси й так відносні.
@@ -75,7 +109,7 @@ export function createApp() {
   app.use(cookieParser());
 
   // Завантажені зображення; відсутній файл — 404, а не сторінка клієнта
-  app.use('/uploads', express.static(env.uploadDir), notFound);
+  app.use('/uploads', express.static(env.uploadDir, { setHeaders: uploadCacheHeaders }), notFound);
 
   // Документація API: опис у JSON і Swagger UI. Опис вбудований у сторінку, а онлайн-валідатор
   // вимкнено, тому Swagger UI нічого не завантажує зі сторонніх сайтів. Сторінку віддає лише
@@ -90,15 +124,15 @@ export function createApp() {
   // Невідомі адреси /api — 404 у форматі JSON
   app.use('/api', notFound);
 
-  if (env.isProduction && existsSync(clientIndex)) {
-    app.use(express.static(clientDist));
+  if (serveClient && existsSync(clientIndex)) {
+    app.use(express.static(clientDist, { setHeaders: clientCacheHeaders(clientDist) }));
     // Маршрути клієнта (/recipes/borshch тощо) обробляє React, тому сервер віддає index.html.
     // Адреса з розширенням файлу (/assets/nope.js) — відсутній файл, на неї 404.
     app.get('/{*splat}', (req, res, next) => {
       if (path.extname(req.path)) {
         return next();
       }
-      res.sendFile(clientIndex);
+      res.sendFile(clientIndex, { headers: { 'Cache-Control': CACHE_REVALIDATE } });
     });
   }
 

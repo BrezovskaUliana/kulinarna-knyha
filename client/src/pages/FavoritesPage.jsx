@@ -6,32 +6,24 @@ import Button from '../components/ui/Button.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import ErrorState from '../components/ui/ErrorState.jsx';
 import { useFavorites } from '../context/FavoritesContext.jsx';
-import { useAsync } from '../hooks/useAsync.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
-import { getFavorites } from '../services/favorites.js';
-
-// Функція запиту поза компонентом: вона стабільна, тож useAsync виконує запит один раз
-const loadFavorites = (signal) => getFavorites({ signal });
 
 // Сердечко картки в сітці — кнопка-перемикач з aria-pressed, інших таких у картці немає
 const HEART = 'li button[aria-pressed]';
 
-// Сторінка «Обране»: картки рецептів, які користувач позначив сердечком. Набір сердечок
-// (FavoritesContext) — головне джерело: картка, з якої зняли сердечко, зникає одразу,
-// а рецепт, доданий в обране деінде, підтягується новим запитом списку
+// Сторінка «Обране»: картки рецептів, які користувач позначив сердечком. Рецепти й набір сердечок
+// бере з FavoritesContext і на кожному вході оновлює їх одним запитом списку. Картка, з якої
+// зняли сердечко, зникає одразу, а рецепт, доданий в обране деінде, підтягується новим запитом
 export default function FavoritesPage() {
   useDocumentTitle('Обране');
-  const { ids, loading: idsLoading, isFavorite, refresh } = useFavorites();
-  const { data, loading, error, reload } = useAsync(loadFavorites);
+  const { ids, loading: idsLoading, isFavorite, refresh, recipes: data, error } = useFavorites();
   const contentRef = useRef(null);
   const catalogRef = useRef(null);
   // Картка, з якої щойно зняли сердечко, поки фокус був у ній: { id, index }
   const removedRef = useRef(null);
 
-  // На вході звіряємо набір сердечок із сервером: обране могли змінити в іншій вкладці
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+  // Перший запуск ефекту нижче — це вхід на сторінку
+  const arriving = useRef(true);
 
   const loaded = data ?? [];
   const recipes = loaded.filter((recipe) => isFavorite(recipe.id));
@@ -45,9 +37,13 @@ export default function FavoritesPage() {
         .sort((a, b) => a - b)
         .join(',')
     : '';
+  // На кожному вході звіряємо список із сервером: обране могли змінити в іншій вкладці, а оцінка
+  // рецепта змінює рейтинг на його картці. Поки йде запит, уже завантажені картки лишаються
+  // на місці. Далі список запитуємо знову лише тоді, коли з’явився id, якого в ньому немає
   useEffect(() => {
-    if (unknownIds) reload();
-  }, [unknownIds, reload]);
+    if (arriving.current || unknownIds) refresh();
+    arriving.current = false;
+  }, [unknownIds, refresh]);
 
   // Сердечко натиснули мишею чи клавішею, поки фокус був у його картці. Картка зникне вже
   // в наступному рендері, тож запам’ятовуємо, яка вона й на якому місці стояла
@@ -71,7 +67,7 @@ export default function FavoritesPage() {
 
   // Заглушки — лише під час першого завантаження: поки сердечка невідомі, фільтр сховав би все.
   // Повторний запит іде непомітно, картки лишаються на місці
-  const busy = idsLoading || (loading && !data);
+  const busy = idsLoading || (!data && !error);
 
   let content;
   if (error) {
@@ -79,7 +75,7 @@ export default function FavoritesPage() {
       <ErrorState
         title="Не вдалося завантажити обране"
         message="Перевірте з’єднання та спробуйте ще раз."
-        onRetry={reload}
+        onRetry={refresh}
       />
     );
   } else if (busy) {

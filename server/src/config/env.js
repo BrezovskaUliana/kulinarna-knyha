@@ -66,7 +66,7 @@ export const env = {
   isProduction,
   isDevelopment: nodeEnv === 'development',
   isTest: nodeEnv === 'test',
-  // Порт зі змінної PORT; 7860 — стандартний порт застосунку на Hugging Face Spaces
+  // Порт зі змінної PORT; 7860 — типовий порт застосунку, хостинг може передати свій
   port: process.env.PORT ? Number(process.env.PORT) : 7860,
   databaseUrl: resolveDatabaseUrl(process.env.DATABASE_URL ?? 'file:./data/cookbook.db'),
   jwtSecret: resolveJwtSecret(),

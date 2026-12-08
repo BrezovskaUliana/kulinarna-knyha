@@ -26,13 +26,15 @@ const withFavorite = (recipeId, favorite) => (list) => {
 };
 
 // Обране користувача, який увійшов: набір id рецептів, спільний для сердечок на картках і лічильника
-// в шапці. У гостя набір порожній, а натискання на серце веде на сторінку входу
+// в шапці, і самі рецепти для сторінки «Обране» (вона бере їх звідси, а не робить свій запит).
+// У гостя набір порожній, а натискання на серце веде на сторінку входу
 export function FavoritesProvider({ children }) {
   const { user, loading: authLoading, refresh: refreshAuth } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  // Список зберігаємо разом з id власника, тож новий користувач не побачить чужого обраного
+  // Список зберігаємо разом з id власника, тож новий користувач не побачить чужого обраного:
+  // { userId, ids, recipes — рецепти з останньої відповіді (null — ще не було), error }
   const [list, setList] = useState(null);
   // Сесія поточного користувача (див. ефект нижче); відповіді для старої сесії не пишуть у стан
   const sessionRef = useRef(null);
@@ -41,10 +43,13 @@ export function FavoritesProvider({ children }) {
   const ready = list !== null && list.userId === userId;
   const loading = authLoading || (userId !== null && !ready);
   const ids = ready ? list.ids : NO_IDS;
+  const recipes = ready ? list.recipes : null;
+  const error = ready ? list.error : null;
   const loginUrl = `/login?next=${encodeURIComponent(pathname + search)}`;
 
   // Завантажує список для сесії. Попередній запит цієї сесії скасовуємо, щоб старіша відповідь
-  // не перезаписала новішу. Помилка лишає те, що вже відомо (на старті — порожній набір)
+  // не перезаписала новішу. Помилка лишає те, що вже відомо (на старті — порожній набір),
+  // і запам'ятовується для сторінки «Обране»
   const loadList = useCallback((session) => {
     session.request?.abort();
     const controller = new AbortController();
@@ -52,15 +57,15 @@ export function FavoritesProvider({ children }) {
     // Натискання, що завершилися до цього запиту, сервер уже врахує у відповіді
     session.saved.clear();
     return getFavorites({ signal: controller.signal })
-      .then((recipes) => recipes.map((recipe) => recipe.id))
-      .catch(() => null)
-      .then((recipeIds) => {
+      .then((loaded) => ({ loaded, recipeIds: loaded.map((recipe) => recipe.id) }))
+      .catch((loadError) => ({ loadError }))
+      .then(({ loaded, recipeIds, loadError }) => {
         if (controller.signal.aborted) return;
-        if (recipeIds === null) {
+        if (loadError) {
           setList((current) =>
             current?.userId === session.userId
-              ? current
-              : { userId: session.userId, ids: new Set() },
+              ? { ...current, error: loadError }
+              : { userId: session.userId, ids: new Set(), recipes: null, error: loadError },
           );
           return;
         }
@@ -71,7 +76,7 @@ export function FavoritesProvider({ children }) {
           if (favorite) nextIds.add(recipeId);
           else nextIds.delete(recipeId);
         }
-        setList({ userId: session.userId, ids: nextIds });
+        setList({ userId: session.userId, ids: nextIds, recipes: loaded, error: null });
       });
   }, []);
 
@@ -135,15 +140,19 @@ export function FavoritesProvider({ children }) {
     [loading, userId, ids, loginUrl, navigate, toast, refreshAuth],
   );
 
-  // Повторно завантажує список поточного користувача (наприклад, коли відкрили сторінку «Обране»)
+  // Повторно завантажує список поточного користувача (наприклад, коли на сторінці «Обране» є
+  // сердечко рецепта, якого ще немає в списку). Попередню помилку прибираємо: поки йде повтор,
+  // сторінка показує завантаження, а не помилку
   const refresh = useCallback(() => {
     const session = sessionRef.current;
-    return session ? loadList(session) : Promise.resolve();
+    if (!session) return Promise.resolve();
+    setList((current) => (current?.error ? { ...current, error: null } : current));
+    return loadList(session);
   }, [loadList]);
 
   const value = useMemo(
-    () => ({ ids, count: ids.size, loading, isFavorite, toggle, refresh }),
-    [ids, loading, isFavorite, toggle, refresh],
+    () => ({ ids, count: ids.size, loading, isFavorite, toggle, refresh, recipes, error }),
+    [ids, loading, isFavorite, toggle, refresh, recipes, error],
   );
 
   return <FavoritesContext value={value}>{children}</FavoritesContext>;

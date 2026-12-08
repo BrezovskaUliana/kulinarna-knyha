@@ -91,6 +91,8 @@ function Photo({ recipe, loading, aspect, eager }) {
         src={recipe.imageUrl}
         alt=""
         loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : undefined}
+        decoding="async"
         className={`${PHOTO} ${aspect} bg-paper object-cover`}
       />
     );
