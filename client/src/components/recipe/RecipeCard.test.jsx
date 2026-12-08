@@ -34,8 +34,8 @@ function LoginAddress() {
   return <p>{pathname + search}</p>;
 }
 
-// Картка з провайдерами застосунку. Сервер відповідає 401 на перевірку сесії, тобто відвідувач —
-// гість; чекаємо цієї відповіді, щоб обране вже знало, що користувач не увійшов
+// Картка з провайдерами застосунку. Сервер відповідає { user: null } на перевірку сесії, тобто
+// відвідувач — гість; чекаємо цієї відповіді, щоб обране вже знало, що користувач не увійшов
 async function renderCard(overrides = {}, { index, path = '/recipes' } = {}) {
   const view = render(
     <MemoryRouter initialEntries={[path]}>
@@ -62,7 +62,7 @@ describe('RecipeCard', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(null, { status: 401 })),
+      vi.fn(async () => Response.json({ user: null })),
     );
   });
 
@@ -94,6 +94,12 @@ describe('RecipeCard', () => {
     expect(first).toHaveClass('bg-lemon');
     expect(second).toHaveClass('bg-lime');
     expect(ninth).toHaveClass('bg-lemon');
+  });
+
+  it('shows no heart on a recipe that is waiting for moderation', async () => {
+    await renderCard({ status: 'PENDING' });
+
+    expect(screen.queryByRole('button', { name: /В обране/ })).not.toBeInTheDocument();
   });
 
   it('sends a guest who taps the heart to the login page with the way back', async () => {

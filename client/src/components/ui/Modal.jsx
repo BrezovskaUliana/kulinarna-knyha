@@ -54,13 +54,17 @@ export default function Modal({ open, onClose, title, children, footer, error, s
               {footer}
             </div>
           )}
+          {/* Кружечок 44 px лежить у прозорій кнопці 48 px: ціль натискання лишається більшою
+              за 44 px і тоді, коли вікно ще з’являється зменшеним (scale 0.96) */}
           <button
             type="button"
             onClick={onClose}
             aria-label="Закрити вікно"
-            className="absolute top-2.5 right-3 grid size-11 place-items-center rounded-full border-3 border-ink bg-white shadow-xs transition-[translate,box-shadow,background-color] duration-150 ease-spring hover:translate-0.5 hover:bg-pink hover:shadow-none"
+            className="group/close absolute top-2 right-2.5 grid size-12 place-items-center rounded-full focus-visible:outline-offset-1"
           >
-            <Icon name="close" className="size-5" />
+            <span className="grid size-11 place-items-center rounded-full border-3 border-ink bg-white shadow-xs transition-[translate,box-shadow,background-color] duration-150 ease-spring group-hover/close:translate-0.5 group-hover/close:bg-pink group-hover/close:shadow-none">
+              <Icon name="close" className="size-5" />
+            </span>
           </button>
         </div>
       )}

@@ -61,6 +61,8 @@ export default function RecipeCard({ recipe, index = 0, extra, headingLevel = 3 
   const celebrate = popped && favorite;
   const level = DIFFICULTY_LEVELS[recipe.difficulty] ?? 0;
   const hasKcal = recipe.kcalPerServing !== null && recipe.kcalPerServing !== undefined;
+  // Сервер додає в обране лише опублікований рецепт; картку без статусу вважаємо опублікованою
+  const canFavorite = !recipe.status || recipe.status === 'PUBLISHED';
 
   function handleFavorite() {
     setPopped(!favorite);
@@ -115,29 +117,31 @@ export default function RecipeCard({ recipe, index = 0, extra, headingLevel = 3 
 
         {/* Назва кнопки стала, а стан «в обраному» передає aria-pressed. Поки обране вантажиться,
             кнопка вимкнена: натискання в цей час обране однаково не врахувало б */}
-        <button
-          type="button"
-          aria-pressed={favorite}
-          aria-label={`В обране: «${recipe.title}»`}
-          disabled={favoritesLoading}
-          onClick={handleFavorite}
-          className="group/fav absolute top-2.5 right-2.5 z-2 grid size-[46px] place-items-center rounded-full border-3 border-ink bg-white shadow-[3px_3px_0_var(--color-ink)] [transition:translate_.14s_var(--ease-spring),box-shadow_.14s,background-color_.2s,opacity_.2s] enabled:hover:translate-[1px] enabled:hover:shadow-xs enabled:active:translate-[3px] enabled:active:shadow-none disabled:translate-[3px] disabled:cursor-wait disabled:opacity-60 disabled:shadow-none aria-pressed:bg-lemon"
-        >
-          <Icon
-            name="heart"
-            className={`size-6 transition-colors duration-200 ${favorite ? 'fill-coral' : 'fill-transparent group-enabled/fav:group-hover/fav:fill-coral/35'} ${celebrate ? 'animate-heart' : ''}`}
-          />
-          {celebrate && (
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-              {RAYS.map((rotate) => (
-                <span
-                  key={rotate}
-                  className={`absolute top-1/2 left-1/2 -mt-[5px] -ml-0.5 h-2.5 w-1 animate-burst rounded-[2px] bg-ink opacity-0 ${rotate}`}
-                />
-              ))}
-            </span>
-          )}
-        </button>
+        {canFavorite && (
+          <button
+            type="button"
+            aria-pressed={favorite}
+            aria-label={`В обране: «${recipe.title}»`}
+            disabled={favoritesLoading}
+            onClick={handleFavorite}
+            className="group/fav absolute top-2.5 right-2.5 z-2 grid size-[46px] place-items-center rounded-full border-3 border-ink bg-white shadow-[3px_3px_0_var(--color-ink)] [transition:translate_.14s_var(--ease-spring),box-shadow_.14s,background-color_.2s,opacity_.2s] enabled:hover:translate-[1px] enabled:hover:shadow-xs enabled:active:translate-[3px] enabled:active:shadow-none disabled:translate-[3px] disabled:cursor-wait disabled:opacity-60 disabled:shadow-none aria-pressed:bg-lemon"
+          >
+            <Icon
+              name="heart"
+              className={`size-6 transition-colors duration-200 ${favorite ? 'fill-coral' : 'fill-transparent group-enabled/fav:group-hover/fav:fill-coral/35'} ${celebrate ? 'animate-heart' : ''}`}
+            />
+            {celebrate && (
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+                {RAYS.map((rotate) => (
+                  <span
+                    key={rotate}
+                    className={`absolute top-1/2 left-1/2 -mt-[5px] -ml-0.5 h-2.5 w-1 animate-burst rounded-[2px] bg-ink opacity-0 ${rotate}`}
+                  />
+                ))}
+              </span>
+            )}
+          </button>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-2 px-4 pt-3.5 pb-4">

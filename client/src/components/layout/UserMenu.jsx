@@ -10,7 +10,9 @@ const ITEM_ICON = 'size-5 shrink-0';
 
 // Меню користувача в шапці: кнопка (аватар з першою літерою імені, ім’я, стрілка) розкриває
 // картку-наліпку з діями. Закривається клавішею Esc (фокус повертається на кнопку),
-// кліком поза меню або коли фокус іде далі
+// кліком поза меню або коли фокус іде далі. Назва кнопки починається з імені, яке на ній видно
+// (WCAG 2.5.3): літеру в аватарі програми зчитування пропускають, а «меню користувача» чують
+// після імені
 export default function UserMenu({ user, onLogout }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -55,14 +57,17 @@ export default function UserMenu({ user, onLogout }) {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={`Меню користувача: ${user.name}`}
         onClick={() => setOpen((value) => !value)}
         className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border-[2.5px] border-transparent py-0.5 pr-3 pl-0.5 text-ink [transition:background-color_.2s,border-color_.2s,translate_.2s_var(--ease-spring),box-shadow_.2s] hover:translate-[-2px] hover:border-ink hover:bg-lemon hover:shadow-[3px_3px_0_var(--color-ink)] aria-expanded:border-ink aria-expanded:bg-lemon"
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-full border-3 border-ink bg-lemon font-display text-[1.05rem] leading-none font-black">
+        <span
+          aria-hidden="true"
+          className="grid size-10 shrink-0 place-items-center rounded-full border-3 border-ink bg-lemon font-display text-[1.05rem] leading-none font-black"
+        >
           {initial}
         </span>
         <span className="max-w-40 truncate font-semibold">{user.name}</span>
+        <span className="sr-only">, меню користувача</span>
         {/* Стрілка «вниз», намальована тим самим пером, що й іконки; у відкритому меню дивиться вгору */}
         <svg
           aria-hidden="true"

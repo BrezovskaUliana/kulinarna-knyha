@@ -31,6 +31,20 @@ describe('auth', () => {
     expect(me.body.user).not.toHaveProperty('passwordHash');
   });
 
+  it('answers /me for a guest and for an invalid token with no user and clears that token', async () => {
+    const guest = await request(app).get('/api/auth/me');
+    const invalid = await request(app).get('/api/auth/me').set('Cookie', 'token=not-a-jwt');
+
+    expect(guest.status).toBe(200);
+    expect(guest.body).toEqual({ user: null });
+    expect(guest.headers['set-cookie']).toBeUndefined();
+    expect(invalid.status).toBe(200);
+    expect(invalid.body).toEqual({ user: null });
+    expect(invalid.headers['set-cookie']).toEqual([
+      expect.stringMatching(/^token=;.*Expires=Thu, 01 Jan 1970 00:00:00 GMT/),
+    ]);
+  });
+
   it('refuses to register an email that is taken in another letter case', async () => {
     await createUser({ email: 'olena@example.com' });
 

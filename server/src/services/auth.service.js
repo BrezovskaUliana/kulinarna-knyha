@@ -3,6 +3,7 @@ import { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../models/prisma.js';
 import { publicUserSelect, toPublicUser } from '../models/user.model.js';
 import { AppError } from '../utils/errors.js';
+import { verifyToken } from '../utils/jwt.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
 
 // Хеш bcrypt (складність 10) випадкового пароля, якого немає в жодного користувача.
@@ -39,4 +40,21 @@ export async function loginUser({ email, password }) {
     throw new AppError(403, 'USER_BLOCKED', 'Ваш обліковий запис заблоковано адміністратором');
   }
   return toPublicUser(user);
+}
+
+// Користувач сесії за токеном із cookie. null — без токена, з недійсним чи простроченим токеном
+// або коли користувача вже немає в базі; заблокованому — 403, як і на захищених маршрутах
+export async function getSessionUser(token) {
+  const payload = verifyToken(token);
+  if (!payload) {
+    return null;
+  }
+  const user = await prisma.user.findUnique({
+    where: { id: Number(payload.sub) },
+    select: publicUserSelect,
+  });
+  if (user?.isBlocked) {
+    throw new AppError(403, 'USER_BLOCKED', 'Ваш обліковий запис заблоковано адміністратором');
+  }
+  return user;
 }

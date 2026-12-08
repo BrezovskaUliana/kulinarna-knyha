@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { categoryFill } from '../category/categoryFill.js';
 import CategoryIcon from '../icons/CategoryIcon.jsx';
 import Button from '../ui/Button.jsx';
 import EmptyState from '../ui/EmptyState.jsx';
@@ -12,21 +13,6 @@ import CategoryFormModal from './CategoryFormModal.jsx';
 import DeleteConfirmModal from './DeleteConfirmModal.jsx';
 import IconAction from './IconAction.jsx';
 import { useRowFocus } from './useRowFocus.js';
-
-// Колір кружечка за slug — той самий, що в плиток категорій на головній; нова категорія,
-// якої тут немає, бере колір палітри за своїм місцем у списку (як і плитка)
-const FILLS = {
-  snidanky: 'bg-lemon',
-  'pershi-stravy': 'bg-tangerine',
-  'osnovni-stravy': 'bg-sky',
-  'stravy-z-ryby': 'bg-lilac',
-  salaty: 'bg-lime',
-  zakusky: 'bg-mint',
-  vypichka: 'bg-apricot',
-  deserty: 'bg-pink',
-  napoi: 'bg-coral',
-};
-const PALETTE = Object.values(FILLS);
 
 const CATEGORY_WORDS = ['категорія', 'категорії', 'категорій'];
 
@@ -104,7 +90,7 @@ export default function CategoriesTab({ onChange }) {
   // Список приходить у тому ж порядку, що й плитки на головній, тож і запасний колір той самий
   const rows = (data ?? []).map((category, index) => ({
     ...category,
-    fill: FILLS[category.slug] ?? PALETTE[index % PALETTE.length],
+    fill: categoryFill(category.slug, index),
   }));
 
   function retry() {

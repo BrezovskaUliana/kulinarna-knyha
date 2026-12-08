@@ -7,4 +7,5 @@ export const login = ({ email, password }) => api.post('/auth/login', { email, p
 
 export const logout = () => api.post('/auth/logout');
 
+// Користувач поточної сесії: { user } або { user: null } для гостя; заблокованому — помилка 403
 export const getMe = (options) => api.get('/auth/me', undefined, options);
