@@ -1,10 +1,4 @@
-import {
-  filterRecipes,
-  globalMeanRating,
-  rankByAvailability,
-  sortRecipes,
-  toTerms,
-} from '@cookbook/shared';
+import { globalMeanRating, rankByAvailability, searchRecipes } from '@cookbook/shared';
 import { prisma } from '../models/prisma.js';
 import {
   canViewRecipe,
@@ -15,7 +9,6 @@ import {
   toSearchItem,
 } from '../models/recipe.model.js';
 import { NotFoundError } from '../utils/errors.js';
-import { toPage } from '../utils/pagination.js';
 import { parseId } from '../utils/parseId.js';
 
 // Умови, які SQL перевіряє точно і за індексами: статус, категорія, складність.
@@ -37,8 +30,8 @@ function prefilter(criteria) {
 }
 
 // Пошук опублікованих рецептів у два кроки. SQL лише звужує вибірку за точними полями,
-// а текст (без урахування регістру кирилиці), інгредієнти, калорійність, рейтинг і сортування
-// перевіряють спільні функції пошуку з @cookbook/shared.
+// а текст (без урахування регістру кирилиці), інгредієнти, калорійність, рейтинг, сортування
+// і сторінку бере на себе спільна функція searchRecipes з @cookbook/shared.
 // Середню оцінку по сайту C для байєсівського рейтингу рахуємо за всіма опублікованими
 // рецептами, а не лише за відібраними SQL: інакше порядок «за рейтингом» залежав би
 // від обраної категорії чи часу.
@@ -50,19 +43,10 @@ export async function searchPublished(criteria) {
       select: { ratingAvg: true, ratingCount: true },
     }),
   ]);
-  const found = filterRecipes(rows.map(toSearchItem), criteria);
-  const sorted = sortRecipes(
-    found,
-    criteria.sort,
-    toTerms(criteria.q),
-    globalMeanRating(allRatings),
-  );
-  const { page, limit } = criteria;
-  const pageItems = sorted.slice((page - 1) * limit, page * limit);
+  const found = searchRecipes(rows.map(toSearchItem), criteria, globalMeanRating(allRatings));
   // Для відповіді беремо повні рядки з бази за id знайдених рецептів
   const rowsById = new Map(rows.map((row) => [row.id, row]));
-  const items = pageItems.map((item) => toRecipeSummary(rowsById.get(item.id)));
-  return toPage(items, sorted.length, page, limit);
+  return { ...found, items: found.items.map((item) => toRecipeSummary(rowsById.get(item.id))) };
 }
 
 // «Що приготувати»: опубліковані рецепти, для яких у користувача є достатня частка продуктів

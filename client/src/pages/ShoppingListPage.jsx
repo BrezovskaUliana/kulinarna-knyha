@@ -19,6 +19,20 @@ import { createShoppingList } from '../services/shoppingLists.js';
 const PAGE_PATH = '/shopping-list';
 // id списку в адресі — додатне ціле без нулів попереду, так само його перевіряє сервер
 const LIST_ID = /^[1-9]\d*$/;
+// Рецепт, якого сервер не знайшов, у details помилки: місце рецепта в надісланому масиві
+const MISSING_RECIPE_PATH = /^recipes\.(\d+)\.recipeId$/;
+
+// id рецептів, яких уже немає або які зняли з публікації (404 з details від POST /shopping-lists).
+// Позицію з path шукаємо в тому масиві, що пішов на сервер, а не в чернетці: поки запит ішов,
+// чернетку могли змінити. Інша помилка дає порожній масив
+function missingRecipeIds(error, sent) {
+  if (error.code !== 'NOT_FOUND' || !Array.isArray(error.details)) return [];
+  return error.details.flatMap(({ path }) => {
+    const match = MISSING_RECIPE_PATH.exec(path ?? '');
+    const recipe = match ? sent[Number(match[1])] : undefined;
+    return recipe ? [recipe.recipeId] : [];
+  });
+}
 
 // Сторінка «Список покупок». Без ?list — чернетка й збережені списки у дві колонки, з ?list=<id> —
 // відкритий список на весь рядок (адреса переживає перезавантаження й працює кнопка «Назад»).
@@ -33,6 +47,8 @@ export default function ShoppingListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const listParam = searchParams.get('list');
   const [creating, setCreating] = useState(false);
+  // Рецепти чернетки, яких сервер не знайшов під час останньої спроби створити список
+  const [unavailableIds, setUnavailableIds] = useState([]);
   // Відповідь POST: щойно створений список відкривається з неї, без повторного запиту
   const [created, setCreated] = useState(null);
 
@@ -50,24 +66,30 @@ export default function ShoppingListPage() {
       return;
     }
     setCreating(true);
+    const recipes = items.map(({ recipeId, servings }) => ({ recipeId, servings }));
     try {
-      const list = await createShoppingList({
-        // Порожня назва не надсилається: сервер дасть назву з датою
-        title: title || undefined,
-        recipes: items.map(({ recipeId, servings }) => ({ recipeId, servings })),
-      });
+      // Порожня назва не надсилається: сервер дасть назву з датою
+      const list = await createShoppingList({ title: title || undefined, recipes });
       toast.success(`Список «${list.title}» готовий`);
       // Чернетка зникає, а новий список відкривається за одне оновлення екрана: адресу роутер
       // змінює в переході (startTransition), тож і решту змін робимо в тому самому переході
       startTransition(() => {
         clear();
         setCreating(false);
+        setUnavailableIds([]);
         setCreated(list);
         setSearchParams({ list: String(list.id) });
       });
     } catch (error) {
-      // Чернетка лишається: можна виправити й спробувати ще раз
-      toast.error(error.message);
+      // Чернетка лишається: можна виправити й спробувати ще раз. Рецепти, яких уже немає
+      // (база демо оновлюється, а чернетка в браузері лишається), чернетка позначає сама
+      // й пропонує прибрати; про інші помилки повідомляє тост
+      const missing = missingRecipeIds(error, recipes);
+      if (missing.length > 0) {
+        setUnavailableIds(missing);
+      } else {
+        toast.error(error.message);
+      }
       setCreating(false);
     }
   }
@@ -94,6 +116,7 @@ export default function ShoppingListPage() {
             guest={!authLoading && !user}
             authLoading={authLoading}
             creating={creating}
+            unavailableIds={unavailableIds}
             onCreate={handleCreate}
           />
         </section>

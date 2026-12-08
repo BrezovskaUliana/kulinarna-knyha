@@ -31,7 +31,7 @@ function Thumb({ recipe }) {
   if (recipe.imageUrl && !failed) {
     return (
       <img
-        src={recipe.imageUrl}
+        src={recipe.thumbUrl ?? recipe.imageUrl}
         alt=""
         width={128}
         height={128}

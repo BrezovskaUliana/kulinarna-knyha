@@ -157,7 +157,8 @@ export const openapiSpec = {
               message: { type: 'string', example: 'Рецепт не знайдено' },
               details: {
                 type: 'array',
-                description: 'Помилки полів (лише для помилок валідації)',
+                description:
+                  'Перелік помилок за місцем у запиті: поля форми (VALIDATION_ERROR), параметри запиту (BAD_REQUEST) або рецепти, яких немає, під час створення списку покупок (NOT_FOUND). В інших відповідях поля немає',
                 items: {
                   type: 'object',
                   required: ['path', 'message'],
@@ -643,9 +644,11 @@ export const openapiSpec = {
           ingredientId: { type: 'integer', minimum: 1 },
           quantity: {
             type: ['number', 'null'],
-            exclusiveMinimum: 0,
+            minimum: 0.001,
             maximum: 100000,
-            description: 'Обов’язкова для всіх одиниць, крім «за смаком» (там null)',
+            multipleOf: 0.001,
+            description:
+              'Обов’язкова для всіх одиниць, крім «за смаком» (там null); не більше трьох знаків після коми',
           },
           unit: { $ref: '#/components/schemas/Unit' },
           note: { type: 'string', maxLength: 100, example: 'дрібно нарізати' },
@@ -708,6 +711,7 @@ export const openapiSpec = {
           'status',
           'rejectReason',
           'imageUrl',
+          'thumbUrl',
           'author',
           'category',
           'createdAt',
@@ -720,6 +724,12 @@ export const openapiSpec = {
           status: { type: 'string', enum: ['PENDING', 'PUBLISHED', 'REJECTED'] },
           rejectReason: { type: ['string', 'null'], description: 'Причина відхилення' },
           imageUrl: { type: ['string', 'null'], example: '/uploads/borshch.jpg' },
+          thumbUrl: {
+            type: ['string', 'null'],
+            description:
+              'Зменшена копія фото для мініатюри, за тим самим правилом, що й у RecipeSummary; null, якщо копії немає, тоді мініатюра показує imageUrl',
+            example: null,
+          },
           author: {
             type: 'object',
             required: ['id', 'name'],
@@ -1807,7 +1817,9 @@ export const openapiSpec = {
           400: { $ref: '#/components/responses/BadRequest' },
           401: { $ref: '#/components/responses/Unauthorized' },
           403: { $ref: '#/components/responses/Blocked' },
-          404: errorResponse('Рецепта немає або це чужий неопублікований рецепт (NOT_FOUND)'),
+          404: errorResponse(
+            'Якогось із рецептів немає або це чужий неопублікований рецепт (NOT_FOUND). У details перелічено кожен такий рецепт: path вказує на його місце в запиті (recipes.<i>.recipeId), тож клієнт може прибрати саме ці рецепти й повторити запит. Список не створюється',
+          ),
           413: { $ref: '#/components/responses/PayloadTooLarge' },
           422: { $ref: '#/components/responses/ValidationError' },
         },

@@ -6,8 +6,12 @@ const GLYPH_UNITS = ['tsp', 'tbsp', 'cup', 'pcs'];
 // Знаки для чвертей: 0, ¼, ½, ¾
 const QUARTER_GLYPHS = ['', '¼', '½', '¾'];
 
-// Числа по-українському: десяткова кома, не більше двох знаків після неї, без пробілів у тисячах
-const numberFormat = new Intl.NumberFormat('uk', { maximumFractionDigits: 2, useGrouping: false });
+// Числа по-українському: десяткова кома, до трьох знаків після неї (0,125 скл.), без пробілів у тисячах
+const FRACTION_DIGITS = 3;
+const numberFormat = new Intl.NumberFormat('uk', {
+  maximumFractionDigits: FRACTION_DIGITS,
+  useGrouping: false,
+});
 
 // Форми слова «дрібка» за правилами множини української мови
 const pluralRules = new Intl.PluralRules('uk');
@@ -82,36 +86,64 @@ export function normalizeAndRound(quantity, unit) {
 }
 
 /**
+ * Подає кількість у зручнішій одиниці (normalizeUnit) без округлення, якщо число в ній
+ * записується точно: у кг і л — до двох знаків після коми, в інших одиницях — до трьох.
+ * Інакше лишає одиницю, яку вказав автор: 1500 г → 1,5 кг, 1250 г → 1,25 кг, 0,4 кг → 400 г,
+ * а 1001 г і 4 ч. л. лишаються як є.
+ * @param {number|null} quantity
+ * @param {string} unit код з UNITS
+ * @returns {{ quantity: number|null, unit: string }}
+ */
+export function normalizeExact(quantity, unit) {
+  const value = normalizeUnit(quantity, unit);
+  if (value.unit === unit) return value;
+  const digits = value.unit === 'kg' || value.unit === 'l' ? 2 : FRACTION_DIGITS;
+  return isMultipleOf(value.quantity, 10 ** -digits) ? value : { quantity, unit };
+}
+
+/**
  * Подає кількість текстом: «1,5 кг», «1½ ст. л.», «3 дрібки», «за смаком».
- * Формула: текст = число + пробіл + одиниця (число після normalizeAndRound).
+ * Кількість тут не округлюється: округлюють scaleIngredients і aggregateShoppingList, коли
+ * кількість порцій змінено. Зручнішу одиницю беремо, лише якщо в ній число записується точно
+ * (normalizeExact): 1500 г → «1,5 кг», а 1001 г і 4 ч. л. лишаються «1001 г» і «4 ч. л.».
+ * Формула: текст = число + пробіл + одиниця; чверті в ложках, склянках і штуках — знаками ¼, ½, ¾.
  * @param {number|null} quantity
  * @param {string} unit код з UNITS
  * @returns {string}
  */
 export function formatQuantity(quantity, unit) {
   if (typeof quantity !== 'number' || unit === 'to_taste') return UNITS.to_taste.label;
-  const value = normalizeAndRound(quantity, unit);
+  const value = normalizeExact(quantity, unit);
   if (value.unit === 'pinch') {
     return `${numberFormat.format(value.quantity)} ${PINCH_WORDS[pluralRules.select(value.quantity)]}`;
   }
-  const number = GLYPH_UNITS.includes(value.unit)
-    ? formatWithGlyph(value.quantity)
-    : numberFormat.format(value.quantity);
+  const number =
+    GLYPH_UNITS.includes(value.unit) && isMultipleOf(value.quantity, 0.25)
+      ? formatWithGlyph(value.quantity)
+      : numberFormat.format(value.quantity);
   const label = UNITS[value.unit] ? UNITS[value.unit].label : value.unit;
   return `${number} ${label}`;
 }
 
-// Число з дробовою частиною знаком: 0,25 → ¼, 1,5 → 1½, 2 → 2
+// Чи кратне число кроку step; похибку дробів не враховуємо (16,5 / 15 = 1,1 ст. л.)
+function isMultipleOf(value, step) {
+  const steps = value / step;
+  return Math.abs(steps - Math.round(steps)) < 1e-6;
+}
+
+// Число, кратне ¼, з дробовою частиною знаком: 0,25 → ¼, 1,5 → 1½, 2 → 2
 function formatWithGlyph(value) {
-  const whole = Math.floor(value);
-  const glyph = QUARTER_GLYPHS[Math.round((value - whole) * 4)];
+  const quarters = Math.round(value * 4);
+  const whole = Math.floor(quarters / 4);
+  const glyph = QUARTER_GLYPHS[quarters % 4];
   if (whole === 0 && glyph) return glyph;
   return numberFormat.format(whole) + glyph;
 }
 
 /**
  * Перераховує інгредієнти на іншу кількість порцій; вхідний масив не змінюється.
- * Формула: k = N_new / N_base, q' = q·k.
+ * Формула: k = N′ / N, q′ = k·q. Якщо k ≠ 1, q′ переводиться в зручну одиницю й округлюється
+ * до кроку (normalizeAndRound); при k = 1 кількості лишаються такими, як їх записав автор.
  * @param {import('./units.js').RecipeLine[]} lines
  * @param {number} baseServings порцій у рецепті
  * @param {number} newServings потрібна кількість порцій
@@ -119,6 +151,8 @@ function formatWithGlyph(value) {
  */
 export function scaleIngredients(lines, baseServings, newServings) {
   const k = newServings / baseServings;
+  // Ті самі порції: нічого не перераховуємо й не округлюємо
+  if (k === 1) return lines.map((line) => ({ ...line }));
   return lines.map((line) => {
     // «За смаком» лишаємо як є
     if (typeof line.quantity !== 'number' || line.unit === 'to_taste') return { ...line };

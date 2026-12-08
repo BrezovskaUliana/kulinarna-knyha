@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { aggregateShoppingList, groupItems } from '../src/shopping.js';
+import { formatQuantity } from '../src/scaling.js';
 
 // Рядок рецепта; поля, не важливі для списку покупок, мають типові значення
 function line(fields) {
@@ -59,6 +60,32 @@ describe('список покупок з кількох рецептів', () =>
       ['dairy_eggs', 'молочні продукти та яйця', 1],
       ['oils_fats', 'олії та жири', 1],
     ]);
+  });
+
+  it('рецепт на власних порціях дає кількості зі сторінки, перерахований — округлені, а переведені в грами — угору', () => {
+    const recipe = {
+      servings: 4,
+      ingredients: [
+        line({ ingredientId: 1, name: 'Масло', group: 'dairy_eggs', quantity: 125, unit: 'g' }),
+        line({ ingredientId: 2, name: 'Дріжджі', group: 'grocery', quantity: 12, unit: 'g' }),
+        line({ ingredientId: 3, name: 'Цукор', group: 'grocery', quantity: 4, unit: 'tsp' }),
+      ],
+    };
+    const shown = (servings) =>
+      aggregateShoppingList([{ recipe, servings }]).map((item) =>
+        formatQuantity(item.quantity, item.unit),
+      );
+    expect(shown(4)).toEqual(['125 г', '12 г', '4 ч. л.']);
+    expect(shown(8)).toEqual(['250 г', '25 г', '2¾ ст. л.']);
+    // Суму, переведену в грами через густину, округлюємо вгору, щоб не купити менше:
+    // 4 ч. л. цукру (17,04 г) + 85 г = 102,04 г → 110 г (до найближчого кроку було б 100 г)
+    const sugar = { ...recipe.ingredients[2], densityGPerMl: 0.852 };
+    const sugarGrams = { ...sugar, quantity: 85, unit: 'g' };
+    const both = aggregateShoppingList([
+      { recipe: { servings: 4, ingredients: [sugar] }, servings: 4 },
+      { recipe: { servings: 2, ingredients: [sugarGrams] }, servings: 2 },
+    ]);
+    expect(both.map((item) => formatQuantity(item.quantity, item.unit))).toEqual(['110 г']);
   });
 
   it('інгредієнт «за смаком» в обох рецептах дає один рядок без кількості', () => {

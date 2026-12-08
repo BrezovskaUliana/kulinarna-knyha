@@ -4,6 +4,7 @@ import { canViewRecipe, recipeSummaryInclude, toRecipeLines } from '../models/re
 import { NotFoundError } from '../utils/errors.js';
 
 const LIST_NOT_FOUND = 'Список покупок не знайдено';
+const RECIPE_NOT_FOUND = 'Рецепт не знайдено';
 
 // Поля пункту списку, які отримує клієнт
 const itemSelect = {
@@ -76,12 +77,24 @@ export async function createShoppingList(input, user) {
     include: recipeSummaryInclude,
   });
   const rowsById = new Map(rows.map((row) => [row.id, row]));
+  // Чернетка живе в браузері, тож рецепт з неї міг зникнути з бази чи стати неопублікованим.
+  // У details названо кожен такий рецепт за його місцем у запиті (recipes.<i>.recipeId):
+  // клієнт позначає саме ці рядки чернетки, а список складається з решти.
+  // Чужий неопублікований рецепт — такий самий 404, як і неіснуючий
+  const missing = input.recipes.flatMap(({ recipeId }, index) => {
+    const row = rowsById.get(recipeId);
+    return row && canViewRecipe(row, user)
+      ? []
+      : [{ path: `recipes.${index}.recipeId`, message: RECIPE_NOT_FOUND }];
+  });
+  if (missing.length > 0) {
+    throw new NotFoundError(
+      missing.length === 1 ? RECIPE_NOT_FOUND : 'Рецепти не знайдено',
+      missing,
+    );
+  }
   const entries = input.recipes.map(({ recipeId, servings }) => {
     const row = rowsById.get(recipeId);
-    // Чужий неопублікований рецепт — такий самий 404, як і неіснуючий
-    if (!row || !canViewRecipe(row, user)) {
-      throw new NotFoundError('Рецепт не знайдено');
-    }
     return { recipe: { servings: row.servings, ingredients: toRecipeLines(row) }, servings };
   });
   const items = aggregateShoppingList(entries);

@@ -40,7 +40,7 @@ function PolaroidPhoto({ recipe, aspect }) {
   if (recipe.imageUrl && !failed) {
     return (
       <img
-        src={recipe.imageUrl}
+        src={recipe.thumbUrl ?? recipe.imageUrl}
         alt=""
         decoding="async"
         onError={() => setFailed(true)}

@@ -24,7 +24,7 @@ function ids(recipes) {
 }
 
 describe('searchRecipes', () => {
-  it('ranks a title hit above an ingredient hit above a description hit and returns the page', () => {
+  it('ranks a title hit above an ingredient hit above a description hit, returns the page and takes the given site mean', () => {
     const recipes = [
       makeRecipe({ id: 1, title: 'Пиріг', description: 'З грибним соусом' }),
       makeRecipe({ id: 2, title: 'Деруни з грибами' }),
@@ -44,6 +44,14 @@ describe('searchRecipes', () => {
 
     const secondPage = searchRecipes(recipes, { q: 'гриб', limit: 2, page: 2 });
     expect(ids(secondPage.items)).toEqual([1]);
+
+    // Передане середнє по сайту C = 2 замінює середнє вхідних рецептів (4): рецепт без голосів
+    // отримує 2 і стоїть нижче за 4 з одним голосом, хоча за алфавітом Борщ раніше за Вареники
+    const rated = [
+      makeRecipe({ id: 5, title: 'Борщ' }),
+      makeRecipe({ id: 6, title: 'Вареники', ratingAvg: 4, ratingCount: 1 }),
+    ];
+    expect(ids(searchRecipes(rated, { sort: 'rating' }, 2).items)).toEqual([6, 5]);
   });
 
   it('finds м’ясо whatever apostrophe and letter case the query and the text use', () => {
